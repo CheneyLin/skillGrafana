@@ -1,7 +1,7 @@
 ---
 name: qq-grafana
 license: Apache-2.0
-description: Check and write Grafana JSON Model.
+description: Check, fix, rename and extend Grafana dashboard JSON models (Grafana 8.x) - validates SQL against kb, enforces naming conventions, and exports reports.
 ---
 
 # QQ Grafana
@@ -13,6 +13,14 @@ description: Check and write Grafana JSON Model.
 ---
 
 ## 工作流程
+
+### 第零步：读取当前文件与版本基线
+
+- 每次动手前**重新读取目标 JSON**：用户可能正在 Grafana UI 中编辑并保存，`version` / `iteration` 会在两次操作之间变化。以磁盘上最新版本为准，禁止回退用户的 UI 改动。
+- 记录基线：`version`、`iteration`、`uid`、顶层/总面板数、Row 数、面板 id 最大值。
+- 修改前按当前版本备份，例如 `grafrna.json.v23.bak`；不要覆盖历史备份。
+- 回写时保持格式最小化 diff：先验证 `json.dumps(obj, ensure_ascii=False, indent=2)`（无尾随换行）与原文件一致，再写回。纯文案替换也要先统计出现次数并断言，避免误替。
+- 用户要求"全量文案处理"时：先按业务语义确定替换顺序（如 `福袋数`→`次数` 先于 `福袋`→`次数`），并检查 `\uXXXX` 转义写法与顶层 `title`。
 
 ### 第一步：读取 kb 文档
 
@@ -42,6 +50,7 @@ description: Check and write Grafana JSON Model.
 - `datasource.uid` 与面板所查询的库（mgeact / mg_ecom / xm 等）是否匹配
 - 同一 panel 内多个 target 若查不同库，需使用 `-- Mixed --` datasource
 - 旧式字符串写法（`"datasource": "-- Grafana --"`）应升级为对象形式
+- 新增面板时复用同 dashboard 已有数据源 uid（本项目 MySQL 为 `yC_9d2Pnz`），不要臆造
 
 #### 2.2 SQL 正确性
 
@@ -51,34 +60,45 @@ description: Check and write Grafana JSON Model.
 - JOIN 条件是否使用正确的关联键（见 kb 中各表主键/外键定义）
 - 过滤条件是否符合业务语义：
   - 订单类型区分：虚拟订单 `order_type=127 / trans_from='pair_matching'`；实物订单 `trans_from='pair_matching_post'`
-  - 订单状态：`ostatus` 枚举含义（0-待支付，1-已支付，-1-已取消）
+  - 订单状态：`ostatus` 枚举含义（0-待支付，1-已支付，-1-已取消）；邮寄单 `active_post.ostatus`（-1-已取消，0-待支付，1-待发货）
   - 过期/邮寄状态：`post_state`（0-未邮寄，1-已邮寄，2-已过期）
+  - 试玩：`active_duipeng_record.is_trial=1` 不累计抽奖券/不入寄存柜，统计抽取量时必须排除
 - T+1 同步表（`active_duipeng_activity`、`active_goods_type12`）不适合用于实时监控；若用于实时场景需加注释说明
-- `$__timeFilter` 宏所绑定的时间列是否与实际查询列一致；`rawQuery=true` 时若查询不用时间列，`where` 数组里的 `$__timeFilter` 宏为冗余项
+- `$__timeFilter` 宏所绑定的时间列是否与实际查询列一致；`rawQuery=true` 时若查询不用时间列，`where` 数组里的 `$__timeFilter` 宏为冗余项，新增面板应设 `where: []`
 - SQL 中引用了但 kb 未定义的表，需标记为"待确认"
+- 别名规范：`active_duipeng_activity→active_activity`、`active_duipeng_order→active_order`、`active_duipeng_record→active_record`、`active_duipeng_goods→active_goods`；所有字段带表别名
+- 凡 JOIN `active_duipeng_activity`，必须带 `not active_activity.title rlike '作废|测试'`
+- 一对多关联只做存在性判断时用 `exists (select 1 ...)`，不要 JOIN，否则 `sum` 会因行膨胀而重复
+- 多个数据源按同一维度汇总时，先在子查询中 `GROUP BY` 再 `LEFT JOIN`，避免乘积放大
+- 自定义奖品名优先：`case when active_goods.goods_name is not null and active_goods.goods_name <> '' then active_goods.goods_name else goods_info.goods_name end`
 
 #### 2.3 Panel 配置
 
 - `gridPos`：检查行内面板的 `x + w` 总和是否等于 24；相邻面板的 `y` 值是否连续（row 展开后 y 应递增）
 - `id`：所有 panel（含折叠行内嵌套 panel）的 `id` 必须全局唯一
 - `pluginVersion`：与 dashboard `schemaVersion` 是否一致或兼容
-- collapsed row 内嵌套面板的 `gridPos.y` 应从该 row 展开后的行位开始计算，而非 dashboard 顶层的绝对 y 值；若 y 值明显与 row 位置不符，标记为疑似错误
+- Row 结构：**展开行不能内嵌 panels**；`collapsed: false` 的 Row 其面板必须是 dashboard 顶层条目、紧跟该 Row 之后，且 Row 不带 `panels` 字段；只有 `collapsed: true` 的 Row 才能把面板放在自己的 `panels` 数组里。两者混用会导致 Grafana 只显示一行且无法保存（详见「Row 结构与保存校验」）
+- 嵌套面板的 `gridPos.y` 使用展开后的绝对坐标，从 `row.y + 1` 开始递增；展开行的面板 y 也必须按高度递增，避免与后续 Row 重叠
 - `transformations`：
   - `organize` 中 `excludeByName` / `renameByName` / `indexByName` 引用的字段名需与 SQL 实际返回列名吻合
-  - `calculateField` 的 `binary.left` / `binary.right` 需与前序 transformation 的输出列名吻合
+  - `calculateField` 的 `binary.left` / `binary.right` 需与前序 transformation 的输出列名吻合；若 SQL 无来源列（如 `retention_sum`），须移除 calculateField 及 organize/override 中的依赖配置
   - `merge` 要求各 target 的 `format` 均为 `table`
+  - 用户在 UI 删除 target 后，organize 常残留幽灵字段；清理 `excludeByName` / `renameByName` / `indexByName` / `fieldConfig.overrides` 中的孤儿项
+- `fieldConfig.overrides` 的 `byName` 必须对应实际展示名；stat 类型统一 title 24 / value 64
 
 #### 2.4 模板变量（templating）
 
 - `hide: 2` 的变量（如 `trans_from`、`trans_from2`）是否与实际 SQL 中的引用值一致
 - 查询型变量（`type: query`）的 `datasource.uid` 是否可用
 - `type: textbox` 变量的默认值是否为合理的测试值，生产时是否有使用提示
+- 变量已定义但无 SQL 引用属于待完善项；新增分区时可复用（如 `$goods_id`）
 
-#### 2.5 通用字段
+#### 2.5 通用字段与命名
 
 - 顶层 `uid` 应为非空且在同 Grafana 实例内唯一
-- `title` 不应含有调试/临时标记（如"开发中"、"20261127"）——若确实是临时标记请保留并注释说明，不自动移除
+- `title` 不应含有调试/临时标记（如"开发中"、"20261127"）；默认保留并提示，用户明确要求清理时按「命名规范」处理，并在报告中记录
 - `schemaVersion` 与 `pluginVersion` 组合是否兼容（Grafana 8.x 对应 schemaVersion 33~36）
+- Row 与 Panel 的命名检查见「命名规范」
 
 ### 第三步：输出检查报告
 
@@ -103,13 +123,103 @@ description: Check and write Grafana JSON Model.
 （列举已核查且通过的关键项）
 ```
 
-### 第四步：输出修复后的 JSON（按需）
+- 用户要求保存到本地时，文件名带时间戳，例如 `grafana检查报告-20261129-194804.md`
+- 报告是某个时间点的快照：后续改动以「补充记录」章节追加，**不改写历史行**
+- 每轮修复在报告中记录：备份文件名、version/iteration 基线、改了哪些 ID、验证结果、未修项
+
+### 第四步：修复 JSON（按需）
 
 用户确认修复范围后，输出修改后的完整 JSON，或仅输出受影响的 panel 片段（大型 dashboard 时优先后者）。修改时：
 
 - 只改有据可查的问题，不做无关重构
-- 每处修改在 JSON 旁添加 `// fix: <原因>` 行内注释（Grafana 在导入时会忽略注释，不影响使用）
-- 若某处无法确定正确值，插入 `// TODO: 需人工确认 - <问题描述>` 占位
+- 注释写在 SQL 内：`-- fix: <原因>` / `-- TODO: 需人工确认 - <问题>`；**不要在 JSON 中插入 `//` 注释**，会破坏标准 JSON 导致导入失败
+- 按第零步备份、回写、校验；无法确定的值保留 TODO 并列入报告「未修项」
+
+### 第五步：新增分区/面板（按需）
+
+- 先按「命名规范」确定 Row 编码、Emoji、参数括号，再按「Row 结构与保存校验」选择结构
+- 新面板 id 取当前最大 id + 1；从同 dashboard 已有同类面板复制最小可用配置（见「Row 结构与保存校验」）
+- 新 SQL 必须：字段带别名、排除测试活动、$vars 用单引号包裹、无冗余 `$__timeFilter`、一对多关系用 `exists` 或预聚合
+- 新面板的 `organize.renameByName` / `indexByName` 键必须与 SQL 输出列逐一对应，`fieldConfig.overrides.byName` 只能引用重命名后的展示名
+- 新增后验证：id 唯一、Row 结构合法、y 不重叠、字段无幽灵、JSON 合法
+
+### 第六步：校验与交付
+
+每轮改动结束前执行：
+
+- [ ] JSON 可解析；`version` / `iteration` / `uid` 与当前磁盘版本一致（未被回退）
+- [ ] 面板 id 全局唯一，总面板数符合预期
+- [ ] 所有展开 Row 无 `panels` 字段，所有折叠 Row 有嵌套面板
+- [ ] 新增/修改面板的 transformation 字段与 SQL 输出列一一对应，无幽灵 override
+- [ ] 命名符合规范；目标文案残留为 0（含 `\uXXXX` 形式）
+- [ ] 备份存在；报告已追加补充记录；工作日志已追加
+
+---
+
+## 命名规范
+
+### Row
+
+- 格式：`编码 + Emoji + 业务分区名（$系统参数）`
+- 编码：`00`（KPI）、`A1~A5`（整体数据）、`B1~B5`（指定活动）、`C2~C5`（指定用户）、`D1`（库存/监控）、`E1`（指定订单）、`F1~F3`（商品/奖品）、`P1~P4`（产品页面）；新增模块顺延字母，不复用已有编码
+- Emoji 分区：🎯 KPI、🌍 整体/页面、🎫 活动、👨 用户、📦 订单/监控、🎁 商品奖品
+- （）**只放真实系统参数**：`$cid`、`$uuid`、`$lib`、`$order_id`、`$goods_id`、`$group_var`；多参数用 `（$lib / $cid）`
+- 禁止把"订单口径""玩法活动口径""20261127"等非参数说明放进（）；临时日期/调试标记须移除
+- 无编码的 Row 补上合理编码；Row 标题中的参数写法统一为 `$var`，不用 `${var}`
+
+### Panel
+
+- 格式：`指标 + 维度 + 明细/趋势/概览/核心指标`
+- 消除"运营数据""基本数据""成交数据"等含糊标题，以及多个同名为"页面转化漏斗"的重复标题（按页面/分页面/分端/分端活动区分）
+- Panel 不重复 Row 中已有的参数括号；仅当原面板带参数（如 `订单量趋势（$group_var）`）或参数是其唯一区分点时保留
+- 文案替换：先替长词再替短词（如 `福袋数`→`次数` 后再处理 `福袋`），替换后全文扫描残留
+
+---
+
+## Row 结构与保存校验
+
+| 状态 | 合法结构 | 面板位置 | 常见错误 |
+|------|----------|----------|----------|
+| `collapsed: true` | Row 内含 `panels: [...]` | 嵌套在 Row 内，`gridPos.y` 为展开后的绝对坐标（从 `row.y+1` 起） | 嵌套面板 y 与 Row 位置明显不符 |
+| `collapsed: false` | Row **不带** `panels` 字段 | 面板平铺在 dashboard 顶层，紧跟 Row 之后，y 从 `row.y+1` 起按面板高度递增 | 把面板放进 `row.panels`，导致只显示一行且无法保存 |
+
+- 一个 dashboard 中两种结构可以共存，但**同一 Row 不能混用**
+- 拆分为多行时：每行 `h=1, w=24, x=0`；面板 `w=24`，y 按上一面板 `y + h` 递增，避免与下一 Row 重叠
+- Grafana 8.x table 面板最小可用配置（新增时按此结构复制）：
+
+```json
+{
+  "fieldConfig": { "defaults": { "color": {"mode":"thresholds"}, "custom": {"align":"auto","displayMode":"auto","minWidth":60}, "mappings":[], "noValue":"0", "thresholds":{"mode":"absolute","steps":[{"color":"green","value":null},{"color":"red","value":80}]} }, "overrides": [] },
+  "gridPos": {"h":14,"w":24,"x":0,"y":38},
+  "id": 279,
+  "options": {"footer":{"fields":"","reducer":["sum"],"show":false},"showHeader":true,"sortBy":[]},
+  "pluginVersion": "8.3.0",
+  "targets": [{
+    "datasource": {"type":"mysql","uid":"yC_9d2Pnz"},
+    "format":"table","group":[],"hide":false,"metricColumn":"none",
+    "rawQuery":true,"rawSql":"SELECT ...","refId":"A",
+    "select":[[{"params":["floor_id"],"type":"column"}]],
+    "table":"sys_special_floor","timeColumn":"created_at","timeColumnType":"timestamp","where":[]
+  }],
+  "transformations": [{"id":"organize","options":{"excludeByName":{},"indexByName":{},"renameByName":{}}}],
+  "title": "商品抽取明细",
+  "type": "table"
+}
+```
+
+---
+
+## SQL 编写与修复约定
+
+- 表别名统一：`active_activity` / `active_order` / `active_record` / `active_goods` / `active_locker` / `active_post_item` / `goods_info` / `users`
+- 测试过滤统一：`not active_activity.title rlike '作废|测试'`
+- 未知列处理：先对照 kb 找替代（`round_inventory→total_inventory`、`order_time→created_at` 可作为输出别名保留源列 `created_at`）；无替代则删除列并清理 organize / overrides / calculateField 中的依赖
+- 一对多关联：
+  - 存在性判断（如"活动ID=$cid 的奖品邮寄订单"）用 `exists`
+  - 多指标汇总按同一维度分组时，先子查询聚合再 `LEFT JOIN`
+- `post_state` 统计：`0-未邮寄 / 1-已邮寄 / 2-已过期`，统计"已寄数量"默认与全局 KPI 一致用 `active_locker.post_state=1`；如口径是实物邮寄件数则用 `active_post_item.post_amount`
+- 聚合后用 `GROUP BY 1,2,...` 位置引用，兼容 MySQL / ClickHouse
+- SQL 内注释用 `-- fix:` / `-- TODO:`，不写 `//`
 
 ---
 
@@ -117,13 +227,19 @@ description: Check and write Grafana JSON Model.
 
 | 错误现象 | 根因 | 修复方向 |
 |----------|------|----------|
+| 只显示一个 Row、保存失败 | `collapsed: false` 的 Row 内嵌了 `panels` | 面板移到 dashboard 顶层紧跟 Row，移除 Row 的 `panels`；或改为 `collapsed: true` 保留嵌套 |
 | 表格显示空数据 | SQL 时间列与 `$__timeFilter` 绑定列不符 | 修正 `timeColumn` 或在 `rawSql` 中去掉无效 WHERE 宏 |
-| 折叠行展开后面板 y 轴错位 | 嵌套 panel `gridPos.y` 未随 row 位置重算 | 重新计算各 panel 展开后的绝对 y 值 |
+| 折叠行展开后面板 y 轴错位 | 嵌套 panel `gridPos.y` 未随 row 位置重算 | 重新计算各 panel 展开后的绝对 y 值（从 `row.y+1` 起） |
 | Stat 面板合并后字段丢失 | `merge` transformation 后 `organize` 引用了不存在的列 | 比对各 target 实际返回列再更新 `renameByName` |
-| `calculateField` 结果全为 null | 依赖字段名与前序 transformation 输出不一致 | 检查列名大小写及中文字符 |
-| 过滤条件漏掉测试活动排除 | SQL 未加 `not title rlike '作废\|测试'` | 参照 kb 中同类查询加上排除条件 |
+| `calculateField` 结果全为 null | 依赖字段名与前序 transformation 输出不一致，或 SQL 无来源列 | 对齐列名；无来源则移除 calculateField 及 organize/override 依赖 |
+| UI 删除 target 后 organize 报错 | `excludeByName` / `renameByName` / `indexByName` 残留幽灵字段 | 清理孤儿字段及对应 override |
+| 过滤条件漏掉测试活动排除 | SQL 未加 `not active_activity.title rlike '作废\|测试'` | 参照 kb 中同类查询加上排除条件 |
+| 邮寄订单金额/件数被重复计算 | JOIN `active_post_item` 一对多导致行膨胀 | 改用 `exists` 或在子查询中先聚合 |
 | 实物/虚拟订单数据混淆 | `trans_from` 变量值与实际业务区分不符 | 对照 kb 中订单类型定义拆分查询 |
 | CASE 逻辑写反，null 时返回 null | `is null` 条件与 `else` 分支互换，优先返回了 null 值 | 改为 `is not null and <> ''` 判断，优先返回自定义名称，fallback 到默认名称 |
+| 标题含"开发中"/日期/口语化命名 | 临时标记未清理或命名未按规范 | 按「命名规范」重命名 Row/Panel，（）只保留系统参数 |
+| 修改后丢失用户 UI 编辑 | 使用了过期的 JSON 副本 | 写前重新读取磁盘文件，基于最新 `version/iteration` 修改，不回退 |
+| 导入报错 / 保存失败 | JSON 中插入了 `// fix:` 注释 | 注释只写在 SQL 内（ `-- fix:` ），删除 JSON 行的 `//` |
 
 ---
 
