@@ -12,6 +12,17 @@ description: Check, fix, rename and extend Grafana dashboard JSON models (Grafan
 
 ---
 
+## 项目规范（强制）
+
+- **每次 check 必归档**：在 dashboard 同目录生成带时间戳的 `grafana检查报告-YYYYMMDD-HHMMSS.md`，含基线、kb 路径、完整报告；后续改动以「补充记录」追加，不改写历史行（详见第三步）
+- 以磁盘最新 JSON 为基线，禁止回退用户 UI 保存；改动前按版本备份，不覆盖历史备份
+- 备份、修复、新增面板/变量都要同步写入当天 `.workbuddy/memory/YYYY-MM-DD.md` 工作日志
+- Row/Panel 命名、stat 文本规格、SQL 别名与测试过滤按本技能对应章节执行
+- **版本号只在用户明确提出「升级版本/版本号 +1」时才 +1**：常规修复、新增面板/变量、重命名一律保持 `version` 不变，也不主动改 `iteration`；用户未要求时报告中记录基线版本即可
+- **Custom 类型变量的选项格式**：`显示文案 : 值`（先 key 后 value，冒号前后各一个空格、逗号前后各一个空格，值在后），例如 `待处理 : -2 , 待补全 : -1 , 待审核 : 0`；禁止写成 `-2:待处理` 这类「值:文案」形式；同时必须写全 `options` 数组（首项 selected=true）与 `current`（selected=true，指向首项）、`queryValue: ""`，详见 2.4 标准配置示例
+- **面板数值显示遵循 XIAOMANG 主题**：默认 `decimals=0`，金额/均值类与比率类字段按 `references/theme-xm.md` 的 regex override 设置（详见「主题规范」章节）
+- **默认数据仓库为 StarRocks**：SQL 按 StarRocks 方言编写；JSON 字段解析统一用 `get_json_string(表别名.other_info,'$.key')`，禁止 MySQL 的 `JSON_UNQUOTE(JSON_EXTRACT(...))` / `JSON_EXTRACT(...)`（详见「SQL 编写与修复约定」）
+
 ## 工作流程
 
 ### 第零步：读取当前文件与版本基线
@@ -50,7 +61,7 @@ description: Check, fix, rename and extend Grafana dashboard JSON models (Grafan
 - `datasource.uid` 与面板所查询的库（mgeact / mg_ecom / xm 等）是否匹配
 - 同一 panel 内多个 target 若查不同库，需使用 `-- Mixed --` datasource
 - 旧式字符串写法（`"datasource": "-- Grafana --"`）应升级为对象形式
-- 新增面板时复用同 dashboard 已有数据源 uid（本项目 MySQL 为 `yC_9d2Pnz`），不要臆造
+- 默认数据仓库为 StarRocks，通过 MySQL 协议接入 Grafana，故 `datasource.type` 保持 `mysql`；新增面板时复用同 dashboard 已有数据源 uid（`yC_9d2Pnz` / `girE4EFIz`），不要臆造
 
 #### 2.2 SQL 正确性
 
@@ -61,7 +72,7 @@ description: Check, fix, rename and extend Grafana dashboard JSON models (Grafan
 - 过滤条件是否符合业务语义：
   - 订单类型区分：虚拟订单 `order_type=127 / trans_from='pair_matching'`；实物订单 `trans_from='pair_matching_post'`
   - 订单状态：`ostatus` 枚举含义（0-待支付，1-已支付，-1-已取消）；邮寄单 `active_post.ostatus`（-1-已取消，0-待支付，1-待发货）
-  - 过期/邮寄状态：`post_state`（0-未邮寄，1-已邮寄，2-已过期）
+  - 邮寄状态：`post_state`（0-未邮寄，1-已邮寄，2-不可邮寄，一般为强行删除）；「已过期」不由 `post_state=2` 表示，需按 `DATE_ADD(active_locker.created_at, INTERVAL 活动主表.post_end_in DAY) < NOW()` 实时计算（已邮寄优先，不判过期）
   - 试玩：`active_duipeng_record.is_trial=1` 不累计抽奖券/不入寄存柜，统计抽取量时必须排除
 - T+1 同步表（`active_duipeng_activity`、`active_goods_type12`）不适合用于实时监控；若用于实时场景需加注释说明
 - `$__timeFilter` 宏所绑定的时间列是否与实际查询列一致；`rawQuery=true` 时若查询不用时间列，`where` 数组里的 `$__timeFilter` 宏为冗余项，新增面板应设 `where: []`
@@ -71,6 +82,10 @@ description: Check, fix, rename and extend Grafana dashboard JSON models (Grafan
 - 一对多关联只做存在性判断时用 `exists (select 1 ...)`，不要 JOIN，否则 `sum` 会因行膨胀而重复
 - 多个数据源按同一维度汇总时，先在子查询中 `GROUP BY` 再 `LEFT JOIN`，避免乘积放大
 - 自定义奖品名优先：`case when active_goods.goods_name is not null and active_goods.goods_name <> '' then active_goods.goods_name else goods_info.goods_name end`
+- JSON 字段解析必须用 StarRocks 函数 `get_json_string(col,'$.key')`（如 `get_json_string(goods_info.other_info,'$.goods_type')`）；出现 `JSON_UNQUOTE(JSON_EXTRACT(...))` 或 `JSON_EXTRACT(...)` 属错误级（StarRocks 不兼容 MySQL JSON 函数）
+- 凡按 `sys_goods_label.label_name` 筛选商品关联标签，必须追加 `label_type` 或 `label_desc` 额外条件实现统计去重（同名标签可因 `label_type`/`store_id` 不同命中多行导致行膨胀）；如 `sys_goods_label.label_type = 100 and sys_goods_label.label_desc like '202_IP项目' and sys_goods_label.label_name like '%JYP%'`。同一项目下的 KPI/趋势/TOP10 面板须共用同一组去重条件
+- **复制模板后清理旧条件**：基于已有面板复制新建时，须逐行核查 FROM/JOIN/WHERE，删除模板中残留的原标签 JOIN（如 `sys_goods_label`）及 `label_type`/`label_desc`/`label_name` 条件，仅保留新面板自身筛选条件，避免与 `label_id` 形成交集导致无数据
+- **口径冲突先审核**：新增分组/面板时，若用户给出的筛选条件（如 `label_id`、`goods_type`、`label_name`、部门/项目名称对应关系）与既有分组、KPI 或 `readme.md` 中的定义冲突，**必须先用问题选择弹窗列出候选（按用户给定值 / 按既有定义 / 其他）让用户审核确认**，确认后再实施并同步 JSON、readme 与检查报告，不得自行假定
 
 #### 2.3 Panel 配置
 
@@ -84,7 +99,7 @@ description: Check, fix, rename and extend Grafana dashboard JSON models (Grafan
   - `calculateField` 的 `binary.left` / `binary.right` 需与前序 transformation 的输出列名吻合；若 SQL 无来源列（如 `retention_sum`），须移除 calculateField 及 organize/override 中的依赖配置
   - `merge` 要求各 target 的 `format` 均为 `table`
   - 用户在 UI 删除 target 后，organize 常残留幽灵字段；清理 `excludeByName` / `renameByName` / `indexByName` / `fieldConfig.overrides` 中的孤儿项
-- `fieldConfig.overrides` 的 `byName` 必须对应实际展示名；stat 类型统一 title 24 / value 64
+- `fieldConfig.overrides` 的 `byName` 必须对应实际展示名；stat 字号按「主题规范」章节的 XIAOMANG 两套档位执行（≤4 指标 24/64、>4 指标 24/48），不再固定 24/64
 
 #### 2.4 模板变量（templating）
 
@@ -92,6 +107,32 @@ description: Check, fix, rename and extend Grafana dashboard JSON models (Grafan
 - 查询型变量（`type: query`）的 `datasource.uid` 是否可用
 - `type: textbox` 变量的默认值是否为合理的测试值，生产时是否有使用提示
 - 变量已定义但无 SQL 引用属于待完善项；新增分区时可复用（如 `$goods_id`）
+- **SQL 引用的变量必须在 `templating.list` 中定义**（新项目/跨看板复制高频问题）：正则扫描所有 `rawSql` 的 `$var` / `${var}`，排除 `__timeFilter`、`__timeGroupAlias` 等 Grafana 内置宏后，逐一核对是否已在 templating 定义；未定义变量（如从福袋看板复制残留的 `trans_from` / `uuid` / `cid`）会导致 Grafana 渲染为空、查询返回零数据，属错误级。同时注意变量已定义但 SQL 硬编码（如已有 `$active_type` 却写 `active_type in (3,4)`）属警告
+- `type: custom` 变量选项必须写成 `显示文案 : 值`，冒号前后各一个空格、逗号前后各一个空格（如 `待处理 : -2 , 待补全 : -1`）；写成 `-2:待处理` 属于错误
+- **Custom 变量不能只写 `query`**：必须把 `options` 数组逐项写全（每项含 `selected` / `text` / `value`），首项 `selected: true`；`current` 必须指向该首项且 `selected: true`，并带 `queryValue: ""`。`options: []` + `current.selected: false` 会导致 Grafana 无法正确初始化变量显示值
+- Custom 变量标准配置示例（Grafana UI 保存后的正确形态）：
+
+```json
+{
+  "current": { "selected": true, "text": "待处理", "value": "-2" },
+  "hide": 0,
+  "includeAll": false,
+  "label": "审核状态",
+  "multi": false,
+  "name": "audit_status",
+  "options": [
+    { "selected": true, "text": "待处理", "value": "-2" },
+    { "selected": false, "text": "待补全", "value": "-1" },
+    { "selected": false, "text": "待审核", "value": "0" },
+    { "selected": false, "text": "已通过", "value": "1" },
+    { "selected": false, "text": "已驳回", "value": "2" }
+  ],
+  "query": "待处理 : -2 , 待补全 : -1 , 待审核 : 0 , 已通过 : 1 , 已驳回 : 2",
+  "queryValue": "",
+  "skipUrlSync": false,
+  "type": "custom"
+}
+```
 
 #### 2.5 通用字段与命名
 
@@ -123,8 +164,9 @@ description: Check, fix, rename and extend Grafana dashboard JSON models (Grafan
 （列举已核查且通过的关键项）
 ```
 
-- 用户要求保存到本地时，文件名带时间戳，例如 `grafana检查报告-20261129-194804.md`
-- 报告是某个时间点的快照：后续改动以「补充记录」章节追加，**不改写历史行**
+- **每次 check 都必须归档报告到本地文件**，无论用户是否要求：保存到**被检查 dashboard 的同目录**，文件名带时间戳 `grafana检查报告-YYYYMMDD-HHMMSS.md`（如 `grafana检查报告-20261129-194804.md`）；时间戳用 `date` 命令获取，禁止手算
+- 归档文件包含：检查基线（uid / version / iteration / 面板数 / 最大 id）、kb 文件路径、完整检查报告（错误/警告/建议/通过项）；对话回复中给摘要即可
+- 报告是某个时间点的快照：后续改动以「补充记录」章节追加，**不改写历史行**；每次修复或新增面板/变量都在同一报告里追加一条记录
 - 每轮修复在报告中记录：备份文件名、version/iteration 基线、改了哪些 ID、验证结果、未修项
 
 ### 第四步：修复 JSON（按需）
@@ -176,6 +218,55 @@ description: Check, fix, rename and extend Grafana dashboard JSON models (Grafan
 
 ---
 
+## 主题规范（XIAOMANG 面板数值）
+
+面板数值显示统一遵循 [`references/theme-xm.md`](references/theme-xm.md) 定义的 **Panel Value Theme - XIAOMANG**：
+
+- **默认值**：`fieldConfig.defaults.decimals = 0`（未命中 override 的字段一律 0 位小数）
+- **Override 1（金额/均值类）**：字段名匹配正则 `.*元.*|.*金额.*|.*平均.*|.*人均.*` → `decimals = 2`、`unit = locale`（Locale format）
+- **Override 2（比率类）**：字段名匹配正则 `.*率.*` → `decimals = 2`、`unit = percent`（Percent 0-100；主题文件原文已由用户手动确认为 `Percent (0-100)`，Grafana unit id 为 `percent`）
+- **Override 3（进度类，补充）**：字段名匹配正则 `.*进度.*` → `unit = percent`（Percent 0-100）；用于 S1 等含「进度」字段的面板，主题默认 regex 只覆盖「率」，「进度」须单独补登，否则退化为纯数字
+
+对应 `fieldConfig.overrides` 配置结构：
+
+```json
+[
+  {
+    "matcher": { "id": "byRegexp", "options": ".*元.*|.*金额.*|.*平均.*|.*人均.*" },
+    "properties": [
+      { "id": "decimals", "value": 2 },
+      { "id": "unit", "value": "locale" }
+    ]
+  },
+  {
+    "matcher": { "id": "byRegexp", "options": ".*率.*" },
+    "properties": [
+      { "id": "decimals", "value": 2 },
+      { "id": "unit", "value": "percent" }
+    ]
+  },
+  {
+    "matcher": { "id": "byRegexp", "options": ".*进度.*" },
+    "properties": [
+      { "id": "unit", "value": "percent" }
+    ]
+  }
+]
+```
+
+**Stat 字号档位**（按面板内一行展示的指标数分档，详见 `references/theme-xm.md` 的 Stat Panel Theme）：
+
+| 一行指标数 | 档位 | `options.text.titleSize` | `options.text.valueSize` |
+|-----------|------|--------------------------|--------------------------|
+| ≤ 4 个 | 大号 | 24 | 64 |
+| > 4 个（如 6 / 7） | 中号 | 24 | 48 |
+
+> 注意：「一行几个」指**面板内展示的指标数**，不是 `gridPos.w`。本节取代 2.3 中「stat 统一 title 24 / value 64」的旧口径。
+
+- 应用范围：新增/美化面板默认套用；已有面板若用户未要求改样式则保持原样，check 时把「未套用 XIAOMANG 数值主题」列为 💡 建议
+
+---
+
 ## Row 结构与保存校验
 
 | 状态 | 合法结构 | 面板位置 | 常见错误 |
@@ -217,8 +308,10 @@ description: Check, fix, rename and extend Grafana dashboard JSON models (Grafan
 - 一对多关联：
   - 存在性判断（如"活动ID=$cid 的奖品邮寄订单"）用 `exists`
   - 多指标汇总按同一维度分组时，先子查询聚合再 `LEFT JOIN`
-- `post_state` 统计：`0-未邮寄 / 1-已邮寄 / 2-已过期`，统计"已寄数量"默认与全局 KPI 一致用 `active_locker.post_state=1`；如口径是实物邮寄件数则用 `active_post_item.post_amount`
-- 聚合后用 `GROUP BY 1,2,...` 位置引用，兼容 MySQL / ClickHouse
+- `post_state` 统计：`0-未邮寄 / 1-已邮寄 / 2-不可邮寄（强行删除）`；「已过期」需按 `DATE_ADD(active_locker.created_at, INTERVAL 活动主表.post_end_in DAY) < NOW()` 实时计算（仅对 `post_state=0` 判定，已邮寄优先）；统计"已寄数量"默认与全局 KPI 一致用 `active_locker.post_state=1`；如口径是实物邮寄件数则用 `active_post_item.post_amount`
+- 聚合后用 `GROUP BY 1,2,...` 位置引用，兼容 StarRocks（默认）/ MySQL
+- JSON 字段解析（StarRocks 默认仓库）：统一 `get_json_string(表别名.other_info,'$.key')`，如 `get_json_string(goods_info.other_info,'$.goods_type')`；判空用 `get_json_string(...) is null` 或 `= ''`，字符串比较统一用单引号；禁止 `JSON_UNQUOTE(JSON_EXTRACT(...))` / `JSON_EXTRACT(...)`
+- 商品关联标签名称筛选去重：JOIN `sys_goods_label` 时仅用 `label_name like` 会因同名多标签造成统计重复，必须追加 `label_type` 或 `label_desc` 条件（见 `kb/goods.md`「商品标签名称筛选与去重规范」）
 - SQL 内注释用 `-- fix:` / `-- TODO:`，不写 `//`
 
 ---
@@ -240,6 +333,8 @@ description: Check, fix, rename and extend Grafana dashboard JSON models (Grafan
 | 标题含"开发中"/日期/口语化命名 | 临时标记未清理或命名未按规范 | 按「命名规范」重命名 Row/Panel，（）只保留系统参数 |
 | 修改后丢失用户 UI 编辑 | 使用了过期的 JSON 副本 | 写前重新读取磁盘文件，基于最新 `version/iteration` 修改，不回退 |
 | 导入报错 / 保存失败 | JSON 中插入了 `// fix:` 注释 | 注释只写在 SQL 内（ `-- fix:` ），删除 JSON 行的 `//` |
+| StarRocks 执行报函数不存在 | JSON 解析用了 MySQL 的 `JSON_UNQUOTE(JSON_EXTRACT(...))` / `JSON_EXTRACT(...)` | 改为 StarRocks 的 `get_json_string(col,'$.key')`，如 `get_json_string(goods_info.other_info,'$.goods_type')` |
+| 按标签名称统计金额/件数被重复放大 | 仅用 `sys_goods_label.label_name like` 命中同名多标签，JOIN 行膨胀 | 追加 `label_type` 或 `label_desc` 限定去重，如 `and sys_goods_label.label_type = 100 and sys_goods_label.label_desc like '202_IP项目'` |
 
 ---
 
@@ -261,3 +356,4 @@ description: Check, fix, rename and extend Grafana dashboard JSON models (Grafan
 - [`references/alerting.md`](references/alerting.md) — alerting concepts, contact points, notification policies, templates, silences, and common rule examples
 - [`references/api.md`](references/api.md) — full Grafana OSS API reference (dashboards, data sources, users, service accounts, annotations) with verification curls and common failure modes
 - [`references/config.md`](references/config.md) — `grafana.ini` server / database / SMTP / auth / security / feature-toggle config + restart-required issues
+- [`references/theme-xm.md`](references/theme-xm.md) — XIAOMANG panel value theme (default decimals + regex overrides for 金额/比率/进度) + stat text size tiers by metric count

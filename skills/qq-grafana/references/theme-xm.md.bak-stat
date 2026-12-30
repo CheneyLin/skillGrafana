@@ -1,0 +1,35 @@
+# Grafana Panel Theme - XIAOMANG
+
+## What is Panel Theme?
+
+A panel theme is a set of visual styles and configurations that define the appearance of panels in a Grafana dashboard. It allows users to customize the look and feel of their dashboards consistently across multiple panels.
+
+---
+
+# Panel Value Theme - XIAOMANG
+
+## default
+
+Decimals = 0
+
+## Override
+
+### Override 1
+
+  1. Fields with name matching regex = .*元.*|.*金额.*|.*平均.*|.*人均.*
+  2. override property
+  
+     1. Standard options > Decimals = 2
+     2. Standard options > Unit = Locale format
+
+
+### Override 2
+
+  1. Fields with name matching regex = .*率.*
+  2. override property
+  
+     1. Standard options > Decimals = 2
+     2. Standard options > Unit = Percent (0-100)
+
+
+
