@@ -1,0 +1,6085 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": "-- Grafana --",
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "target": {
+          "limit": 100,
+          "matchAny": false,
+          "tags": [],
+          "type": "dashboard"
+        },
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": 347,
+  "iteration": 1795940601598,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 119,
+      "panels": [],
+      "repeat": "goods_id",
+      "title": "00 ⚙️ 商城业务检查 $goods_id",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "displayMode": "auto",
+            "minWidth": 60
+          },
+          "links": [
+            {
+              "targetBlank": true,
+              "title": "编辑商品",
+              "url": "https://admin-ecom.mgtv.com/pdm/admin-goods/${__data.fields.商品ID}"
+            }
+          ],
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "goods_name"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 360
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "类目"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 299
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "类目ID"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 126
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "品名"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 495
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "商品类型"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 152
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 1
+      },
+      "id": 120,
+      "options": {
+        "footer": {
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": []
+      },
+      "pluginVersion": "8.3.0",
+      "targets": [
+        {
+          "datasource": {
+            "uid": "yC_9d2Pnz"
+          },
+          "format": "table",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "select \ngoods_info.goods_id as '商品ID'\n,goods_info.goods_name as '品名'\n,sys_goods_label.label_name as '圈层'\n-- ,goods_info.cat_id1 as \"3级类目ID\"\n-- ,goods_info.cat_id2 as \"1级类目ID\"\n-- ,goods_info.cat_id3 as \"2级类目ID\"\n-- ,concat('',goods_info.cat_id2,'->',goods_info.cat_id3,'->',goods_info.cat_id1) as \"类目ID\"\n,concat(s1.cname,'->',s2.cname,'->',s3.cname) as \"类目\"\n,case when goods_info.is_online=1 then '上线中' else '未上线' end as \"状态\"\n-- ,purchase_no as \"BD\"\n-- ,shop_price / 100 as \"销售价\"\n-- ,sale_sum\n-- ,cast(coalesce(JSON_UNQUOTE(JSON_EXTRACT(goods_info.other_info,'$.sale_num_unreal')),0) as SIGNED) as sale_num_unreal\n-- ,get_json_string(goods_info.other_info,'$.goods_type') as goods_type\n-- ,sale_sum + cast(coalesce(JSON_UNQUOTE(JSON_EXTRACT(goods_info.other_info,'$.sale_num_unreal')),0) as SIGNED) as sale_num_union\n-- ,get_json_string(goods_info.other_info,'$.goods_type') as goods_type\n,JSON_UNQUOTE(JSON_EXTRACT(goods_info.other_info,'$.goods_type')) as goods_type\n-- ,get_json_string(goods_info.other_info,'$.goods_type') as goods_type\nfrom\n  mg_ecom.goods_info\n  join mg_ecom.goods_store t1 on goods_info.store_id = t1.id\n  join mg_ecom.business_user r1 on t1.business_id = r1.business_id\n  JOIN  mg_ecom.sys_goods_category s2  ON goods_info.cat_id3 = s2.id\n  JOIN  mg_ecom.sys_goods_category s3  ON goods_info.cat_id1 = s3.id\n  JOIN  mg_ecom.sys_goods_category s1  ON goods_info.cat_id2 = s1.id\n  join mg_ecom.goods_label goods_label on goods_label.goods_id=goods_info.goods_id\n  join mg_ecom.sys_goods_label sys_goods_label on sys_goods_label.label_id=goods_label.label_id and sys_goods_label.label_type=101\n  \nwhere 1=1\nand goods_info.goods_id in ($goods_id)\norder by goods_info.goods_id desc\nlimit 10",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "floor_id"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "sys_special_floor",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "uid": "girE4EFIz"
+          },
+          "format": "table",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT\ndict_key as goods_type\n, concat('',dict_key,' - ',CAST(dict_value as CHAR)) as 商品类型\nFROM\n  blueEyes.attr_dict_value\nwhere \n  dict_id = 131\norder by CAST(dict_key as int)",
+          "refId": "B",
+          "select": [
+            [
+              {
+                "params": [
+                  "floor_id"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "sys_special_floor",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "商品基本信息",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "filterByValue",
+          "options": {
+            "filters": [
+              {
+                "config": {
+                  "id": "greater",
+                  "options": {
+                    "value": 0
+                  }
+                },
+                "fieldName": "商品ID"
+              }
+            ],
+            "match": "all",
+            "type": "include"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "goods_type": true
+            },
+            "indexByName": {},
+            "renameByName": {}
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "links": [],
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 0,
+        "y": 5
+      },
+      "id": 142,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^商品类型$/",
+          "values": true
+        },
+        "text": {
+          "titleSize": 64,
+          "valueSize": 64
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "8.3.0",
+      "targets": [
+        {
+          "datasource": {
+            "uid": "girE4EFIz"
+          },
+          "format": "table",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "select \n-- get_json_string(goods_info.other_info,'$.goods_type') as goods_type\n-- ,dict_key as goods_type2\n-- ,\nconcat('',dict_key,' - ',CAST(dict_value as CHAR)) as 商品类型\nfrom\n  mg_ecom.goods_info_rt goods_info\n  left join blueEyes.attr_dict_value\non dict_id = 131 and dict_key=get_json_string(goods_info.other_info,'$.goods_type')\nwhere goods_info.goods_id in ($goods_id)\nlimit 10",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "floor_id"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "sys_special_floor",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "商品类型",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "dark-red",
+                  "index": 1,
+                  "text": "禁止搜索"
+                },
+                "1": {
+                  "index": 0,
+                  "text": "支持搜索"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 8,
+        "y": 5
+      },
+      "id": 121,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 64,
+          "valueSize": 64
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "8.3.0",
+      "targets": [
+        {
+          "datasource": {
+            "uid": "yC_9d2Pnz"
+          },
+          "format": "table",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "select \ncase\n  when JSON_UNQUOTE(JSON_EXTRACT(goods_info.other_info,'$.is_search')) = '1' then 1\n  else 0 \nend as is_search\nfrom\n  mg_ecom.goods_info\n  JOIN  mg_ecom.sys_goods_category s2  ON goods_info.cat_id3 = s2.id\n  JOIN  mg_ecom.sys_goods_category s3  ON goods_info.cat_id1 = s3.id\n  JOIN  mg_ecom.sys_goods_category s1  ON goods_info.cat_id2 = s1.id\n  join mg_ecom.goods_label goods_label on goods_label.goods_id=goods_info.goods_id\nwhere 1=1\nand goods_info.goods_id in ($goods_id)\nlimit 1",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "floor_id"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "sys_special_floor",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "搜索状态",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "index": 1,
+                  "text": "支持推荐"
+                },
+                "1": {
+                  "color": "dark-red",
+                  "index": 0,
+                  "text": "禁止推荐"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 12,
+        "y": 5
+      },
+      "id": 122,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 64,
+          "valueSize": 64
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "8.3.0",
+      "targets": [
+        {
+          "datasource": {
+            "uid": "yC_9d2Pnz"
+          },
+          "format": "table",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "select \ncase\n  when JSON_UNQUOTE(JSON_EXTRACT(goods_info.other_info,'$.recommend_black')) = '1' then 1\n  else 0 \nend as is_search\nfrom\n  mg_ecom.goods_info\n  JOIN  mg_ecom.sys_goods_category s2  ON goods_info.cat_id3 = s2.id\n  JOIN  mg_ecom.sys_goods_category s3  ON goods_info.cat_id1 = s3.id\n  JOIN  mg_ecom.sys_goods_category s1  ON goods_info.cat_id2 = s1.id\n  join mg_ecom.goods_label goods_label on goods_label.goods_id=goods_info.goods_id\nwhere 1=1\nand goods_info.goods_id in ($goods_id)\nlimit 1",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "floor_id"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "sys_special_floor",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "推荐状态",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "index": 1,
+                  "text": "不在黑名单"
+                },
+                "1": {
+                  "color": "dark-red",
+                  "index": 0,
+                  "text": "黑名单"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 16,
+        "y": 5
+      },
+      "id": 123,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 64,
+          "valueSize": 64
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "8.3.0",
+      "targets": [
+        {
+          "datasource": {
+            "uid": "yC_9d2Pnz"
+          },
+          "format": "table",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "select count(1) as is_blacklist\nfrom\n  mg_esq.rc_blacklist\nwhere 1=1\nand rc_blacklist.item_id in ($goods_id)\nand item_type = 1\nand scene in (0,1)\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "floor_id"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "sys_special_floor",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "搜索服务黑名单",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "index": 1,
+                  "text": "无定金预售"
+                },
+                "1": {
+                  "color": "dark-yellow",
+                  "index": 0,
+                  "text": "定金预售中"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 20,
+        "y": 5
+      },
+      "id": 133,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "8.3.0",
+      "targets": [
+        {
+          "datasource": {
+            "uid": "yC_9d2Pnz"
+          },
+          "format": "table",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "select \n case when count(active_info.id)>0 then 1 else 0 end as is_marketing_online\nfrom\n  mg_ecom.goods_info\n  JOIN  mg_ecom.active_goods  ON goods_info.goods_id = active_goods.goods_id and active_goods.audit_status = 1\n  JOIN  mg_ecom.active_info  ON active_info.id = active_goods.active_id\n    and now() between active_info.begin_time\n    and active_info.end_time\n    and active_info.is_online = 1\n    and active_info.active_type=9\nwhere 1=1\nand goods_info.goods_id in ($goods_id)\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "floor_id"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "sys_special_floor",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "定金预售活动",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "dark-red",
+                  "index": 1,
+                  "text": "下架中"
+                },
+                "1": {
+                  "index": 0,
+                  "text": "上架中"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 0,
+        "y": 11
+      },
+      "id": 40,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 64,
+          "valueSize": 64
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "8.3.0",
+      "targets": [
+        {
+          "datasource": {
+            "uid": "yC_9d2Pnz"
+          },
+          "format": "table",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "select \ngoods_info.is_online\nfrom\n  mg_ecom.goods_info\n  JOIN  mg_ecom.sys_goods_category s2  ON goods_info.cat_id3 = s2.id\n  JOIN  mg_ecom.sys_goods_category s3  ON goods_info.cat_id1 = s3.id\n  JOIN  mg_ecom.sys_goods_category s1  ON goods_info.cat_id2 = s1.id\n  join mg_ecom.goods_label goods_label on goods_label.goods_id=goods_info.goods_id\nwhere 1=1\nand goods_info.goods_id in ($goods_id)\nlimit 1",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "floor_id"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "sys_special_floor",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "商品上线状态",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 8,
+        "y": 11
+      },
+      "id": 127,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "8.3.0",
+      "targets": [
+        {
+          "datasource": {
+            "uid": "yC_9d2Pnz"
+          },
+          "format": "table",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "select \ncase when buy_limit = 0 then 16 else buy_limit end buy_limit_once\nfrom\n  mg_ecom.goods_info\nwhere 1=1\nand goods_info.goods_id in ($goods_id)\nlimit 1",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "floor_id"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "sys_special_floor",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "单次限购次数",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "noValue": "无",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 12,
+        "y": 11
+      },
+      "id": 137,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "8.3.0",
+      "targets": [
+        {
+          "datasource": {
+            "uid": "yC_9d2Pnz"
+          },
+          "format": "table",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT  limit_amount\nFROM mg_ecom.buy_limit_rule\nwhere state = 1 and now() between start_at and end_at\nand id_value in ($goods_id)\nlimit 1",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "floor_id"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "sys_special_floor",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "当前限购策略（商家后台）",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 17
+      },
+      "id": 141,
+      "panels": [],
+      "title": "01 ⚙️ 营销活动玩法  $goods_id",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "index": 1,
+                  "text": "无满减活动"
+                },
+                "1": {
+                  "color": "dark-yellow",
+                  "index": 0,
+                  "text": "满减活动中"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 18
+      },
+      "id": 130,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 32,
+          "valueSize": 32
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "8.3.0",
+      "targets": [
+        {
+          "datasource": {
+            "uid": "yC_9d2Pnz"
+          },
+          "format": "table",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "select \n-- active_goods.*\n case when count(full_cut_active.id)>0 then 1 else 0 end as is_marketing_online\nfrom mg_ecom.full_cut_ref_goods\njoin mg_ecom.full_cut_active on full_cut_ref_goods.active_id = full_cut_active.id and now() between full_cut_active.begin_time\n    and full_cut_active.end_time\nwhere full_cut_ref_goods.goods_id in ($goods_id)\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "floor_id"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "sys_special_floor",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "限时抢购活动",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "index": 1,
+                  "text": "无限时抢购"
+                },
+                "1": {
+                  "color": "dark-yellow",
+                  "index": 0,
+                  "text": "限时抢购中"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 18
+      },
+      "id": 139,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 32,
+          "valueSize": 32
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "8.3.0",
+      "targets": [
+        {
+          "datasource": {
+            "uid": "yC_9d2Pnz"
+          },
+          "format": "table",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "select \n case when count(active_info.id)>0 then 1 else 0 end as is_marketing_online\nfrom\n  mg_ecom.goods_info\n  JOIN  mg_ecom.active_goods  ON goods_info.goods_id = active_goods.goods_id and active_goods.audit_status = 1\n  JOIN  mg_ecom.active_info  ON active_info.id = active_goods.active_id and now() between active_info.begin_time\n    and active_info.end_time\n    and active_info.is_online = 1\n    and active_info.active_type=0\nwhere 1=1\nand goods_info.goods_id in ($goods_id)\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "floor_id"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "sys_special_floor",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "限时抢购活动",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "index": 1,
+                  "text": "无小芒团团"
+                },
+                "1": {
+                  "color": "dark-yellow",
+                  "index": 0,
+                  "text": "小芒团团中"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 18
+      },
+      "id": 132,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 32,
+          "valueSize": 32
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "8.3.0",
+      "targets": [
+        {
+          "datasource": {
+            "uid": "yC_9d2Pnz"
+          },
+          "format": "table",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "select \n case when count(active_info.id)>0 then 1 else 0 end as is_marketing_online\nfrom\n  mg_ecom.goods_info\n  JOIN  mg_ecom.active_goods  ON goods_info.goods_id = active_goods.goods_id and active_goods.audit_status = 1\n  JOIN  mg_ecom.active_info  ON active_info.id = active_goods.active_id and now() between active_info.begin_time\n    and active_info.end_time\n    and active_info.is_online = 1\n    and active_info.active_type=7\nwhere 1=1\nand goods_info.goods_id in ($goods_id)\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "floor_id"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "sys_special_floor",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "小芒团团活动",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "index": 1,
+                  "text": "无买赠促销"
+                },
+                "1": {
+                  "color": "dark-yellow",
+                  "index": 0,
+                  "text": "买赠促销中"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 18
+      },
+      "id": 134,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 32,
+          "valueSize": 32
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "8.3.0",
+      "targets": [
+        {
+          "datasource": {
+            "uid": "yC_9d2Pnz"
+          },
+          "format": "table",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "select \n case when count(active_info.id)>0 then 1 else 0 end as is_marketing_online\nfrom\n  mg_ecom.goods_info\n  JOIN  mg_ecom.active_goods  ON goods_info.goods_id = active_goods.goods_id and active_goods.audit_status = 1\n  JOIN  mg_ecom.active_info  ON active_info.id = active_goods.active_id\n    and now() between active_info.begin_time\n    and active_info.end_time\n    and active_info.is_online = 1\n    and active_info.active_type=5\nwhere 1=1\nand goods_info.goods_id in ($goods_id)\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "floor_id"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "sys_special_floor",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "买赠促销活动",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "index": 1,
+                  "text": "不是线下活动商品"
+                },
+                "1": {
+                  "color": "dark-yellow",
+                  "index": 0,
+                  "text": "是线下活动商品"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 18
+      },
+      "id": 124,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 32,
+          "valueSize": 32
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "8.3.0",
+      "targets": [
+        {
+          "datasource": {
+            "uid": "yC_9d2Pnz"
+          },
+          "format": "table",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "select \ncase when s1.id=1223 then 1 else 0 end is_offline\nfrom\n  mg_ecom.goods_info\n  JOIN  mg_ecom.sys_goods_category s2  ON goods_info.cat_id3 = s2.id\n  JOIN  mg_ecom.sys_goods_category s3  ON goods_info.cat_id1 = s3.id\n  JOIN  mg_ecom.sys_goods_category s1  ON goods_info.cat_id2 = s1.id\n  join mg_ecom.goods_label goods_label on goods_label.goods_id=goods_info.goods_id\nwhere 1=1\nand goods_info.goods_id in ($goods_id)\nlimit 1",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "floor_id"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "sys_special_floor",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "线下活动商品",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "index": 1,
+                  "text": "无促销直降"
+                },
+                "1": {
+                  "color": "dark-yellow",
+                  "index": 0,
+                  "text": "促销直降中"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 18
+      },
+      "id": 131,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "8.3.0",
+      "targets": [
+        {
+          "datasource": {
+            "uid": "yC_9d2Pnz"
+          },
+          "format": "table",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "select \n case when count(active_info.id)>0 then 1 else 0 end as is_marketing_online\nfrom\n  mg_ecom.goods_info\n  JOIN  mg_ecom.active_goods  ON goods_info.goods_id = active_goods.goods_id and active_goods.audit_status = 1\n  JOIN  mg_ecom.active_info  ON active_info.id = active_goods.active_id and now() between active_info.begin_time\n    and active_info.end_time\n    and active_info.is_online = 1\n    and active_info.active_type=1\nwhere 1=1\nand goods_info.goods_id in ($goods_id)\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "floor_id"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "sys_special_floor",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "促销直降活动",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "index": 1,
+                  "text": "没有用于抽吧唧活动奖品"
+                },
+                "1": {
+                  "color": "dark-yellow",
+                  "index": 0,
+                  "text": "用于抽吧唧活动奖品"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 22
+      },
+      "id": 138,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "8.3.0",
+      "targets": [
+        {
+          "datasource": {
+            "uid": "yC_9d2Pnz"
+          },
+          "format": "table",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "select \n  case when count(active_info.id)>0 then 1 else 0 end as is_marketing_online\nfrom\n  mg_ecom.goods_info\n  JOIN  mg_ecom.active_goods  ON goods_info.goods_id = active_goods.goods_id and active_goods.audit_status = 1\n  JOIN  mg_ecom.active_info  ON active_info.id = active_goods.active_id\n    and now() between active_info.begin_time\n    and active_info.end_time\n    and active_info.is_online = 1\n    and active_info.active_type=12\n    and JSON_UNQUOTE(JSON_EXTRACT(active_info.other_info,'$.game_type')) = '0'\nwhere 1=1\nand goods_info.goods_id in ($goods_id)\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "floor_id"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "sys_special_floor",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "抽赠商品活动-抽吧唧（临时）",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "index": 1,
+                  "text": "没有用于啪嗒碰活动奖品"
+                },
+                "1": {
+                  "color": "dark-yellow",
+                  "index": 0,
+                  "text": "用于啪嗒碰活动奖品"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 22
+      },
+      "id": 135,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "8.3.0",
+      "targets": [
+        {
+          "datasource": {
+            "uid": "yC_9d2Pnz"
+          },
+          "format": "table",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "select \n  case when count(active_info.id)>0 then 1 else 0 end as is_marketing_online\nfrom\n  mg_ecom.goods_info\n  JOIN  mg_ecom.active_goods_type12 active_goods  ON goods_info.goods_id = active_goods.goods_id and active_goods.audit_status = 1\n  JOIN  mg_ecom.active_info  ON active_info.id = active_goods.active_id\n    and now() between active_info.begin_time\n    and active_info.end_time\n    and active_info.is_online = 1\n    and active_info.active_type=12\n    and JSON_UNQUOTE(JSON_EXTRACT(active_info.other_info,'$.game_type')) = '2'\nwhere 1=1\nand goods_info.goods_id in ($goods_id)\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "floor_id"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "sys_special_floor",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "抽赠商品活动-啪嗒碰",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "index": 1,
+                  "text": "没有用于福袋盲盒活动奖品"
+                },
+                "1": {
+                  "color": "dark-yellow",
+                  "index": 0,
+                  "text": "用于福袋盲盒活动奖品"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 22
+      },
+      "id": 136,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "8.3.0",
+      "targets": [
+        {
+          "datasource": {
+            "uid": "yC_9d2Pnz"
+          },
+          "format": "table",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "select \n  case when count(active_info.id)>0 then 1 else 0 end as is_marketing_online\nfrom\n  mg_ecom.goods_info\n  JOIN  mg_ecom.active_goods_type12 active_goods  ON goods_info.goods_id = active_goods.goods_id and active_goods.audit_status = 1\n  JOIN  mg_ecom.active_info  ON active_info.id = active_goods.active_id\n    and now() between active_info.begin_time\n    and active_info.end_time\n    and active_info.is_online = 1\n    and active_info.active_type=12\n    and JSON_UNQUOTE(JSON_EXTRACT(active_info.other_info,'$.game_type')) = '0'\nwhere 1=1\nand goods_info.goods_id in ($goods_id)\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "floor_id"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "sys_special_floor",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "抽赠商品活动-福袋",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "index": 1,
+                  "text": "不是付邮购商品"
+                },
+                "1": {
+                  "color": "dark-yellow",
+                  "index": 0,
+                  "text": "是付邮购商品"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 22
+      },
+      "id": 126,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "8.3.0",
+      "targets": [
+        {
+          "datasource": {
+            "uid": "yC_9d2Pnz"
+          },
+          "format": "table",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "select \ncase\n  when JSON_UNQUOTE(JSON_EXTRACT(goods_info.other_info,'$.is_postage_buy')) = '1' then 1\n  else 0 \nend as is_search\nfrom\n  mg_ecom.goods_info\n  JOIN  mg_ecom.sys_goods_category s2  ON goods_info.cat_id3 = s2.id\n  JOIN  mg_ecom.sys_goods_category s3  ON goods_info.cat_id1 = s3.id\n  JOIN  mg_ecom.sys_goods_category s1  ON goods_info.cat_id2 = s1.id\n  join mg_ecom.goods_label goods_label on goods_label.goods_id=goods_info.goods_id\nwhere 1=1\nand goods_info.goods_id in ($goods_id)\nlimit 1",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "floor_id"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "sys_special_floor",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "付费购商品",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 26
+      },
+      "id": 43,
+      "panels": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Mixed --"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto",
+                "minWidth": 60
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "goods_name"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 360
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "类目"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 299
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "类目ID"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 126
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 24,
+            "x": 0,
+            "y": 20
+          },
+          "id": 125,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": []
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select \ngoods_info.goods_id as '商品ID'\n,goods_info.goods_name as '品名'\n,sys_goods_label.label_name as '圈层'\n-- ,goods_info.cat_id1 as \"3级类目ID\"\n-- ,goods_info.cat_id2 as \"1级类目ID\"\n-- ,goods_info.cat_id3 as \"2级类目ID\"\n,concat('',goods_info.cat_id2,'->',goods_info.cat_id3,'->',goods_info.cat_id1) as \"类目ID\"\n,concat(s1.cname,'->',s2.cname,'->',s3.cname) as \"类目\"\n,case when goods_info.is_online=1 then '上线中' else '未上线' end as \"状态\"\n,purchase_no as \"BD\"\n,shop_price / 100 as \"销售价\"\n,sale_sum\n,cast(coalesce(JSON_UNQUOTE(JSON_EXTRACT(goods_info.other_info,'$.sale_num_unreal')),0) as SIGNED) as sale_num_unreal\n-- ,get_json_string(goods_info.other_info,'$.goods_type') as goods_type\n,sale_sum + cast(coalesce(JSON_UNQUOTE(JSON_EXTRACT(goods_info.other_info,'$.sale_num_unreal')),0) as SIGNED) as sale_num_union\n-- ,get_json_string(goods_info.other_info,'$.goods_type') as goods_type\n,JSON_UNQUOTE(JSON_EXTRACT(goods_info.other_info,'$.goods_type')) as goods_type\n-- ,get_json_string(goods_info.other_info,'$.goods_type') as goods_type\nfrom\n  mg_ecom.goods_info\n  join mg_ecom.goods_store t1 on goods_info.store_id = t1.id\n  join mg_ecom.business_user r1 on t1.business_id = r1.business_id\n  JOIN  mg_ecom.sys_goods_category s2  ON goods_info.cat_id3 = s2.id\n  JOIN  mg_ecom.sys_goods_category s3  ON goods_info.cat_id1 = s3.id\n  JOIN  mg_ecom.sys_goods_category s1  ON goods_info.cat_id2 = s1.id\n  join mg_ecom.goods_label goods_label on goods_label.goods_id=goods_info.goods_id\n  join mg_ecom.sys_goods_label sys_goods_label on sys_goods_label.label_id=goods_label.label_id and sys_goods_label.label_type=101\nwhere 1=1\nand goods_info.goods_id in ($goods_id)\norder by goods_info.goods_id desc\nlimit 1000",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "floor_id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "sys_special_floor",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "商品基本信息",
+          "transformations": [],
+          "type": "table"
+        }
+      ],
+      "title": "A1 📦 商品基本信息",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 27
+      },
+      "id": 45,
+      "panels": [
+        {
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 12,
+            "w": 24,
+            "x": 0,
+            "y": 27
+          },
+          "id": 50,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "table",
+              "group": [],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT\ngoods_id\n,sku_id\n,spec1\n,spec2\n,goods_code\n,bar_code\n,price/100 as \"实时价\"\n,total_stock as \"总库存\"\n,lock_num as \"锁定库存\"\nFROM goods_sku\nwhere goods_id in ($goods_id)\nlimit 1000",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "floor_id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "goods_sku",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": []
+            }
+          ],
+          "title": "goods_sku",
+          "type": "table"
+        }
+      ],
+      "title": "A2 📦 SKU列表",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 28
+      },
+      "id": 113,
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "qN0KkN_Vk"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "商品名称"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 523
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 4
+          },
+          "id": 111,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": []
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "qN0KkN_Vk"
+              },
+              "format": "table",
+              "group": [],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT\n  num_iid as goods_id\n  ,op_sku_iid as sku_id\n  ,simplename\n  ,synch_type\n  ,case \n    when synch_type = 'real' then '同步真实库存'\n    when synch_type = 'no' then '不同步库存'\n    when synch_type = 'virt' then '同步虚拟库存'\n    when synch_type = 'oos_as_virt' then '真实库存不足同步虚拟库存'\n    else '同步真实库存'\n    end as synch_type_name\n    -- DEFAULT 'real'  '同步库存方式 real-真实库存  no-不同步库存  virt-虚拟库存 oos_as_virt-真实库存不足同步虚拟库存',\n  \nFROM mg_private1.e_goods_skus\nwhere num_iid in ($goods_id)",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "floor_id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "sys_special_floor",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "Panel Title",
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "synch_type": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "goods_id": "商品ID",
+                  "simplename": "商品名称",
+                  "sku_id": "SKU ID",
+                  "synch_type_name": "ERP同步库存设置"
+                }
+              }
+            }
+          ],
+          "type": "table"
+        }
+      ],
+      "title": "A3 📦 ERP设置",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 29
+      },
+      "id": 115,
+      "panels": [
+        {
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 24,
+            "x": 0,
+            "y": 11
+          },
+          "id": 117,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "table",
+              "group": [],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT\ng.goods_id,\ng.goods_name,\ng.cat_id2 AS 一级分类,\ng.cat_id3 AS 二级分类,\ng.cat_id1 AS 三级分类,\n(SELECT bid_type FROM mg_ecom.goods_store WHERE id = g.store_id) AS bid_type,\n(SELECT sname FROM mg_ecom.goods_store WHERE id = g.store_id) AS sname,\nIFNULL( k.v, 'F' ) AS 极速退款限制分类\nFROM\nmg_ecom.goods_info g\nLEFT JOIN mg_esq.kv k ON k.k = 'MGECOM_CANT_QUICK_REFUND_CAT'\nAND (\nFIND_IN_SET( g.cat_id1, k.v )\nOR FIND_IN_SET( g.cat_id2, k.v )\nOR FIND_IN_SET( g.cat_id3, k.v )\n)\nWHERE\ng.goods_id IN ( $goods_id )\nORDER BY g.store_id ASC;",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "floor_id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "sys_special_floor",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "Panel Title",
+          "type": "table"
+        }
+      ],
+      "title": "A4 📦 KV设置（禁止极速退款等）",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 30
+      },
+      "id": 61,
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "description": "",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto",
+                "minWidth": 60
+              },
+              "decimals": 2,
+              "mappings": [],
+              "min": 1,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              },
+              "unit": "locale"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*率"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 4
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "点击率"
+                },
+                "properties": [
+                  {
+                    "id": "custom.displayMode",
+                    "value": "color-background-solid"
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "super-light-green"
+                        },
+                        {
+                          "color": "super-light-yellow",
+                          "value": 0.3
+                        },
+                        {
+                          "color": "super-light-orange",
+                          "value": 0.4
+                        },
+                        {
+                          "color": "super-light-red",
+                          "value": 0.6
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "max",
+                    "value": 0.6
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "点击成交转化率"
+                },
+                "properties": [
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "super-light-green"
+                        },
+                        {
+                          "color": "super-light-yellow",
+                          "value": 0.01
+                        },
+                        {
+                          "color": "super-light-orange",
+                          "value": 0.02
+                        },
+                        {
+                          "color": "super-light-red",
+                          "value": 0.03
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.displayMode",
+                    "value": "color-background-solid"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "次日留存率"
+                },
+                "properties": [
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "super-light-green"
+                        },
+                        {
+                          "color": "super-light-yellow",
+                          "value": 0.35
+                        },
+                        {
+                          "color": "super-light-orange",
+                          "value": 0.4
+                        },
+                        {
+                          "color": "super-light-red",
+                          "value": 0.45
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.displayMode",
+                    "value": "color-background-solid"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "GPM"
+                },
+                "properties": [
+                  {
+                    "id": "custom.displayMode",
+                    "value": "color-background-solid"
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "super-light-green"
+                        },
+                        {
+                          "color": "super-light-yellow",
+                          "value": 10
+                        },
+                        {
+                          "color": "super-light-orange",
+                          "value": 20
+                        },
+                        {
+                          "color": "super-light-red",
+                          "value": 30
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "max",
+                    "value": 30
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "日期"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 94
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "前日UV"
+                },
+                "properties": [
+                  {
+                    "id": "noValue",
+                    "value": "0"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "滚屏率"
+                },
+                "properties": [
+                  {
+                    "id": "custom.displayMode",
+                    "value": "color-background-solid"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*人均.*"
+                },
+                "properties": [
+                  {
+                    "id": "custom.displayMode",
+                    "value": "color-background-solid"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 6
+          },
+          "id": 63,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "mean"
+              ],
+              "show": false
+            },
+            "frameIndex": 0,
+            "showHeader": true,
+            "sortBy": []
+          },
+          "pluginVersion": "8.3.0",
+          "repeat": "ab_mode",
+          "repeatDirection": "v",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT \ncase\n  when $group_by_day = 1 then '汇总'\n  else DATE_FORMAT(STR_TO_DATE(event.date,'%Y%m%d'),'%Y-%m-%d') \nend as \"日期\"\n,count(case when event_name='show' then 1 end)/1000 as PV\n,count(distinct (case when event_name='page' then device_id end)) as \"页面UV\"\n,count(distinct (case when event_name='page' then device_id end))/1000 as \"页面UV2\"\n,count(case when event_name='click' then 1 end) as \"点击PV\"\n,count(distinct (case when event_name='click' then device_id end)) as \"点击UV\"\n,sum(case when event_name='stay' then event_duration end)/count(distinct (case when event_name='stay' then device_id end))/1000 as \"停留时长\"\nFROM xm.event event\nWHERE\ndate between Cast(DATE_FORMAT($__timeFrom(), \"%Y%m%d\") as bigint) and Cast(DATE_FORMAT($__timeTo(), \"%Y%m%d\") as bigint)\nand lib in ($lib)\nand page_name='$page_name'\nand (event_name = 'page'\n  or event_name = 'show'\n  or event_name = 'roll_screen'\n  or (event_name='click' and element_id not in ($click_id_uncount) ) \n  or (event_name='stay' and event_duration<3600000 )\n  )\nand goods_id in ($goods_id)\ngroup by 1",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "floor_id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "sys_special_floor",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            },
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "WITH event_click as (\nSELECT\ndistinct date,page_name\n,device_id\n,sessionid\nFROM xm.event event\nWHERE\ndate between Cast(DATE_FORMAT($__timeFrom(), \"%Y%m%d\") as bigint) and Cast(DATE_FORMAT($__timeTo(), \"%Y%m%d\") as bigint)\nand lib in ($lib)\nand page_name='$page_name'\nand event_name in ('click')\nand element_id not in (${click_id_uncount})\n),\norders_click as (\nselect \na.uuid,b.did,b.session_id,b.order_id,b.goods_id,b.goods_num,b.pay_price, b.goods_price,b.card_deduct_amount ,a.create_time \nfrom mg_ecom.goods_order_all a \n  join mg_ecom.ref_order_goods_all b  on a.id = b.order_id and $__timeFilter(b.create_time)\n  where $__timeFilter(a.create_time)\n  and goods_id in ($goods_id)\n  and (a.pay_status = 1 and a.ostatus IN (1, 2, 3, 4) and b.is_apply_refund <> 8)\n)\nselect \ncase\n  when $group_by_day = 1 then '汇总'\n  else DATE_FORMAT(STR_TO_DATE(event.date,'%Y%m%d'),'%Y-%m-%d') \nend as \"日期\"\n,count(distinct orders.order_id) as \"单数\"\n,count(distinct orders.uuid) \"下单用户\"\n,sum(orders.goods_num) as \"件数\",\nsum(orders.pay_price + orders.card_deduct_amount)/100 as \"实收\",\nsum(orders.goods_price * orders.goods_num)/100 as \"GMV\"\nfrom event_click event \njoin orders_click orders\non lower(orders.session_id) = event.sessionid\ngroup by 1",
+              "refId": "B",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "floor_id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "sys_special_floor",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "商品详情页面转化漏斗",
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "GPM",
+                "binary": {
+                  "left": "实收",
+                  "operator": "/",
+                  "reducer": "sum",
+                  "right": "PV"
+                },
+                "mode": "binary",
+                "reduce": {
+                  "reducer": "sum"
+                }
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "点击率",
+                "binary": {
+                  "left": "点击UV",
+                  "operator": "/",
+                  "reducer": "sum",
+                  "right": "页面UV"
+                },
+                "mode": "binary",
+                "reduce": {
+                  "reducer": "sum"
+                }
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "点击成交转化率",
+                "binary": {
+                  "left": "下单用户",
+                  "operator": "/",
+                  "reducer": "sum",
+                  "right": "点击UV"
+                },
+                "mode": "binary",
+                "reduce": {
+                  "reducer": "sum"
+                }
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "次日留存率",
+                "binary": {
+                  "left": "retention_sum",
+                  "operator": "/",
+                  "reducer": "sum",
+                  "right": "页面UV"
+                },
+                "mode": "binary",
+                "reduce": {
+                  "reducer": "sum"
+                }
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "滚屏率",
+                "binary": {
+                  "left": "滚屏UV",
+                  "operator": "/",
+                  "reducer": "sum",
+                  "right": "页面UV"
+                },
+                "mode": "binary",
+                "reduce": {
+                  "reducer": "sum"
+                }
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "人均点击次数",
+                "binary": {
+                  "left": "点击PV",
+                  "operator": "/",
+                  "reducer": "sum",
+                  "right": "点击UV"
+                },
+                "mode": "binary",
+                "reduce": {
+                  "reducer": "sum"
+                }
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "GMV": false,
+                  "PV": true,
+                  "page_name": false,
+                  "retention_sum": false,
+                  "下单用户": false,
+                  "人均点击次数": true,
+                  "件数": false,
+                  "单数": false,
+                  "实收": false,
+                  "滚屏UV": false,
+                  "点击PV": true,
+                  "点击UV": false,
+                  "页面UV": false,
+                  "页面UV2": true
+                },
+                "indexByName": {
+                  "GMV": 14,
+                  "GPM": 16,
+                  "PV": 3,
+                  "下单用户": 11,
+                  "人均点击次数": 17,
+                  "件数": 12,
+                  "停留时长": 9,
+                  "分桶": 2,
+                  "单数": 10,
+                  "实收": 13,
+                  "日期": 0,
+                  "次日留存率": 15,
+                  "滚屏UV": 8,
+                  "滚屏率": 20,
+                  "点击PV": 6,
+                  "点击UV": 7,
+                  "点击成交转化率": 19,
+                  "点击率": 18,
+                  "页面": 1,
+                  "页面UV": 4,
+                  "页面UV2": 5
+                },
+                "renameByName": {
+                  "retention_sum": "前日UV"
+                }
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "fields": {},
+                "sort": [
+                  {
+                    "field": "日期"
+                  }
+                ]
+              }
+            }
+          ],
+          "type": "table"
+        }
+      ],
+      "title": "B1 🎯 商品详情页转化日报表（不含有购物车、优惠券等入口）",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 31
+      },
+      "id": 97,
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "description": "",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "id"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 256
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "order_id"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 288
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "order_id"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "string"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "convert(ref_order_goods.order_id,CHAR)"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 340
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "goods_name"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 655
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 11,
+            "w": 24,
+            "x": 0,
+            "y": 7
+          },
+          "id": 95,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": []
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT \n\nDATE_ADD(goods_order.add_time, INTERVAL -8 HOUR) as \"时间\",\nconvert(ref_order_goods.order_id,CHAR) as order_id,ref_order_goods.uuid,\nref_order_goods.store_id,\nref_order_goods.goods_id,\nref_order_goods.sku_id,\ngoods_info.goods_name,\nref_order_goods.market_price,ref_order_goods.goods_num,ref_order_goods.pay_price,\nref_order_goods.goods_price,\ngoods_order.order_source,\ngoods_order.order_type,\nref_order_goods.trans_from,ref_order_goods.trans_from_id,\nref_order_goods.source_channel,\nref_order_goods.session_id,\nref_order_goods.source_id,\nref_order_goods.rch,goods_order.pay_status,\ngoods_order.goods_price as order_goods_price,\ngoods_order.pay_price as order_pay_price\n,dict_order_status.dict_value as \"订单状态\"\n,dict_order_source.dict_value as \"下单分端\"\nFROM mg_ecom.ref_order_goods_all ref_order_goods \n  inner join mg_ecom.goods_order_all goods_order \n  on  $__timeFilter(goods_order.add_time) and ref_order_goods.order_id=goods_order.id\n  \n  inner join mg_ecom.goods_info \n  on goods_info.goods_id=ref_order_goods.goods_id\njoin blueEyes.attr_dict_value dict_order_status on dict_order_status.dict_id=35 and dict_order_status.dict_key = goods_order.ostatus\n\njoin blueEyes.attr_dict_value dict_order_source on dict_order_source.dict_id=36 and dict_order_source.dict_key = goods_order.order_source\nWHERE\n  $__timeFilter(ref_order_goods.update_time)\n  and (ref_order_goods.goods_id in ($goods_id))\n  order by goods_order.add_time desc\n  limit 100",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "active_apply",
+              "timeColumn": "begin_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "订单商品明细",
+          "type": "table"
+        }
+      ],
+      "title": "B2 🎯 订单",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 32
+      },
+      "id": 105,
+      "panels": [
+        {
+          "description": "",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "id"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 256
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "order_id"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 288
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "order_id"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "string"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "convert(ref_order_goods.order_id,CHAR)"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 340
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "goods_name"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 655
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 11,
+            "w": 24,
+            "x": 0,
+            "y": 14
+          },
+          "id": 106,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": []
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT \nDATE_ADD(goods_order.add_time, INTERVAL -8 HOUR) as \"时间\"\n,convert(ref_order_goods.order_id,CHAR) as order_id\n,ref_order_goods.uuid\n,goods_order.other_info\n,JSON_UNQUOTE(JSON_EXTRACT(goods_order.other_info,'$.is_postage_buy')) as is_postage_buy\n\nFROM mg_ecom.ref_order_goods \n  inner join mg_ecom.goods_order goods_order \n  on  $__timeFilter(goods_order.add_time) and ref_order_goods.order_id=goods_order.id\n  \n  inner join mg_ecom.goods_info \n  on goods_info.goods_id=ref_order_goods.goods_id\nWHERE\n  $__timeFilter(ref_order_goods.update_time)\n  and (ref_order_goods.goods_id in ($goods_id))\n  order by goods_order.add_time desc\n  limit 100",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "active_apply",
+              "timeColumn": "begin_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "订单表拓展字段other_info",
+          "type": "table"
+        }
+      ],
+      "title": "B3 🎯 订单表拓展字段",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 33
+      },
+      "id": 109,
+      "panels": [
+        {
+          "description": "",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "id"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 256
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "order_id"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 288
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "order_id"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "string"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "convert(ref_order_goods.order_id,CHAR)"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 340
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "goods_name"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 655
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 11,
+            "w": 24,
+            "x": 0,
+            "y": 48
+          },
+          "id": 107,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": []
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT \nDATE_ADD(goods_order.add_time, INTERVAL -8 HOUR) as \"时间\"\n,convert(ref_order_goods.order_id,CHAR) as order_id\n,ref_order_goods.uuid\n,ref_order_goods.other_info\n,JSON_UNQUOTE(JSON_EXTRACT(ref_order_goods.other_info,'$.delivery_datetime')) as delivery_datetime\n,JSON_UNQUOTE(JSON_EXTRACT(ref_order_goods.other_info,'$.delivery_day')) as delivery_day\n\nFROM mg_ecom.ref_order_goods \n  inner join mg_ecom.goods_order goods_order \n  on  $__timeFilter(goods_order.add_time) and ref_order_goods.order_id=goods_order.id\n  \n  inner join mg_ecom.goods_info \n  on goods_info.goods_id=ref_order_goods.goods_id\nWHERE\n  $__timeFilter(ref_order_goods.update_time)\n  and (ref_order_goods.goods_id in ($goods_id))\n  order by goods_order.add_time desc\n  limit 100",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "active_apply",
+              "timeColumn": "begin_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "订单商品明细表拓展字段other_info",
+          "type": "table"
+        }
+      ],
+      "title": "B4 🎯 订单商品明细表拓展字段",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 34
+      },
+      "id": 84,
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              },
+              "unit": "locale"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 24,
+            "x": 0,
+            "y": 21
+          },
+          "id": 89,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "table",
+              "group": [],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT \ncase\n  when $group_by_day = 1 then '汇总'\n  else DATE_FORMAT(add_time,'%Y-%m-%d')\nend as \"日期\",\ncount(distinct a.order_id) as \"成单数\",\nsum(goods_num) as \"成单件数\",\ncount(distinct a.uuid) as \"成单人数\",\nsum(goods_price*goods_num/100) as \"有效GMV\",\nsum(pay_price/100) as \"实收金额\",\nsum(shipping_price/100) as \"邮费金额（不去重）\"\n\nfrom \n(SELECT convert(ref_order_goods.order_id,CHAR) as order_id,ref_order_goods.uuid,ref_order_goods.goods_id,\nref_order_goods.sku_id,ref_order_goods.goods_name,\nref_order_goods.market_price,ref_order_goods.goods_num,ref_order_goods.pay_price,\nref_order_goods.goods_price,\nref_order_goods.trans_from,ref_order_goods.trans_from_id,ref_order_goods.session_id,ref_order_goods.rch,ref_order_goods.source_channel,\ngoods_order.order_source,\ngoods_order.pay_status,\ngoods_order.goods_price as order_goods_price,\ngoods_order.pay_price as order_pay_price,\ngoods_order.add_time,\ngoods_order.shipping_price,\nref_order_goods.is_apply_refund,\ngoods_order.ostatus\nFROM mg_ecom.ref_order_goods_all ref_order_goods\n  inner join mg_ecom.goods_order_all goods_order \n  on ref_order_goods.order_id=goods_order.id\nWHERE\n  $__timeFilter(goods_order.add_time)\n  and ref_order_goods.goods_id in ($goods_id)\n  ) a\nwhere 1=1\nand a.pay_status=1\n  and a.is_apply_refund <> 8 \n  and a.ostatus in ( 1,2,3,4 ) \ngroup by 1\norder by 1",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "active_info",
+              "timeColumn": "begin_time",
+              "timeColumnType": "timestamp",
+              "where": []
+            }
+          ],
+          "title": "有效成单日报表",
+          "type": "table"
+        }
+      ],
+      "title": "C1 👨 成交日报表",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 35
+      },
+      "id": 88,
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              },
+              "unit": "locale"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 24,
+            "x": 0,
+            "y": 29
+          },
+          "id": 86,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "table",
+              "group": [],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT \ncase\n  when $group_by_day = 1 then '汇总'\n  else DATE_FORMAT(add_time,'%Y-%m-%d')\nend as \"日期\",\ncount(distinct a.order_id) as \"成单数\",count(1) as \"成单件数\",\ncount(distinct a.uuid) as \"成单人数\",\nsum(goods_price*goods_num/100) as \"有效GMV\",\nsum(pay_price/100) as \"实收金额\",\nsum(shipping_price/100) as \"邮费金额（不去重）\"\nfrom \n(SELECT convert(ref_order_goods.order_id,CHAR) as order_id,ref_order_goods.uuid,ref_order_goods.goods_id,\nref_order_goods.sku_id,ref_order_goods.goods_name,\nref_order_goods.market_price,ref_order_goods.goods_num,ref_order_goods.pay_price,\nref_order_goods.goods_price,\nref_order_goods.trans_from,ref_order_goods.trans_from_id,ref_order_goods.session_id,ref_order_goods.rch,ref_order_goods.source_channel,\ngoods_order.order_source,\ngoods_order.pay_status,\ngoods_order.goods_price as order_goods_price,\ngoods_order.pay_price as order_pay_price,\ngoods_order.add_time,\ngoods_order.shipping_price,\nref_order_goods.is_apply_refund,\ngoods_order.ostatus\nFROM mg_ecom.ref_order_goods_all ref_order_goods\n  inner join mg_ecom.goods_order_all goods_order \n  on ref_order_goods.order_id=goods_order.id\n  inner join (\n  select distinct date,uuid,is_new \n  from xm.hive_users \n  where hive_users.date between Cast(DATE_FORMAT($__timeFrom(), \"%Y%m%d\") as bigint) and Cast(DATE_FORMAT($__timeTo(), \"%Y%m%d\") as bigint)\n  and is_new=1\n  ) new_user\n  on new_user.uuid=goods_order.uuid and new_user.date=Cast(DATE_FORMAT(goods_order.add_time, \"%Y%m%d\") as bigint)\nWHERE\n  $__timeFilter(goods_order.add_time)\n  and ref_order_goods.goods_id in ($goods_id)\n  ) a\nwhere 1=1\nand a.pay_status=1\n  and a.is_apply_refund <> 8 \n  and a.ostatus in ( 1,2,3,4 ) \ngroup by 1\norder by 1",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "active_info",
+              "timeColumn": "begin_time",
+              "timeColumnType": "timestamp",
+              "where": []
+            }
+          ],
+          "title": "有效成单日报表（生态新用户）",
+          "type": "table"
+        }
+      ],
+      "title": "C2 👨 新用户成交日报表",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 36
+      },
+      "id": 53,
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "auto",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              },
+              "unit": "locale"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "click_rate"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 12
+          },
+          "id": 56,
+          "maxPerRow": 2,
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right"
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "pluginVersion": "8.3.0-beta2",
+          "repeatDirection": "h",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "time_series",
+              "group": [],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT cast(cast(((event_time-0*60*60*1000)/1000)/($group_stamp) as signed)*$group_stamp as signed) as time,\n-- count(1) as PV,\ncount(distinct device_id) as 设备\nFROM xm.event event\nWHERE\ndate between Cast(DATE_FORMAT($__timeFrom(), \"%Y%m%d\") as bigint) and Cast(DATE_FORMAT($__timeTo(), \"%Y%m%d\") as bigint)\nand event_time between $__unixEpochFrom()000 and $__unixEpochTo()000\nand lib in ($lib)\nand event_name in ('page')\nand goods_id in ($goods_id)\nand page_name = 'goods_details'\ngroup by 1 \norder by 1",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "value"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "timeColumn": "time",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            },
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "time_series",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT cast(cast(((event_time-0*60*60*1000)/1000)/($group_stamp) as signed)*$group_stamp as signed) as time,\n-- count(1) as PV,\ncount(distinct uuid) as 注册用户\nFROM xm.event event\nWHERE\ndate between Cast(DATE_FORMAT($__timeFrom(), \"%Y%m%d\") as bigint) and Cast(DATE_FORMAT($__timeTo(), \"%Y%m%d\") as bigint)\nand event_time between $__unixEpochFrom()000 and $__unixEpochTo()000\nand lib in ($lib)\nand event_name in ('page')\nand goods_id in ($goods_id)\nand page_name = 'goods_details'\ngroup by 1 \norder by 1",
+              "refId": "B",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "value"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "timeColumn": "time",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "选中商品 商品详情页访问趋势",
+          "type": "timeseries"
+        }
+      ],
+      "title": "D1 📈 流量趋势分析：汇总全部选中商品",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 37
+      },
+      "id": 58,
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "auto",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              },
+              "unit": "locale"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "click_rate"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 14
+          },
+          "id": 70,
+          "maxPerRow": 2,
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right"
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "pluginVersion": "8.3.0-beta2",
+          "repeatDirection": "h",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "time_series",
+              "group": [],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT cast(cast(((event_time-0*60*60*1000)/1000)/($group_stamp) as signed)*$group_stamp as signed) as time\n,concat(goods_info.goods_id,' - ',goods_info.goods_name) as metric\n,count(distinct device_id) as 设备\nFROM xm.event event\njoin mg_ecom.goods_info on goods_info.goods_id = event.goods_id\nWHERE\nevent.date between Cast(DATE_FORMAT($__timeFrom(), \"%Y%m%d\") as bigint) and Cast(DATE_FORMAT($__timeTo(), \"%Y%m%d\") as bigint)\nand event.event_time between $__unixEpochFrom()000 and $__unixEpochTo()000\nand event.lib in ($lib)\nand event.event_name in ('page')\nand event.goods_id in ($goods_id)\nand event.page_name = 'goods_details'\ngroup by 1,2\norder by 1",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "value"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "timeColumn": "time",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            },
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "time_series",
+              "group": [],
+              "hide": true,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT cast(cast(((event_time-0*60*60*1000)/1000)/($group_stamp) as signed)*$group_stamp as signed) as time,\n-- count(1) as PV,\ncount(distinct uuid) as 注册用户\nFROM xm.event event\nWHERE\ndate between Cast(DATE_FORMAT($__timeFrom(), \"%Y%m%d\") as bigint) and Cast(DATE_FORMAT($__timeTo(), \"%Y%m%d\") as bigint)\nand event_time between $__unixEpochFrom()000 and $__unixEpochTo()000\nand lib in ($lib)\nand event_name in ('page')\nand goods_id in ($goods_id)\nand page_name = 'goods_details'\ngroup by 1 \norder by 1",
+              "refId": "B",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "value"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "timeColumn": "time",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "商品详情页分商品访问趋势（设备去重）",
+          "type": "timeseries"
+        }
+      ],
+      "title": "D2 📈 流量趋势分析：单品分析",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 38
+      },
+      "id": 74,
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "auto",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              },
+              "unit": "locale"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "click_rate"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 14
+          },
+          "id": 72,
+          "maxPerRow": 2,
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right",
+              "sortBy": "Total",
+              "sortDesc": true
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "pluginVersion": "8.3.0-beta2",
+          "repeatDirection": "h",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "time_series",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT cast(cast(((event_time-0*60*60*1000)/1000)/($group_stamp) as signed)*$group_stamp as signed) as time\n\n,concat(coalesce(concat('',dict_lib.dict_value),concat('',coalesce(event.lib,'未知来源'),'（字典待添加）')) ) as metric\n,count(distinct device_id) as 设备\nFROM xm.event event\nleft join blueEyes.attr_dict_value dict_lib on dict_lib.dict_id=1 and dict_lib.dict_key = event.lib\nleft join blueEyes.attr_dict_value dict_mod_source2 on dict_mod_source2.dict_id=11 and dict_mod_source2.dict_key = get_json_string(event.source,'$.src')\nleft join blueEyes.attr_dict_value dict_page_name on dict_page_name.dict_id=3 and dict_page_name.dict_key = coalesce(event.ref_page_name,'')\nWHERE\nevent.date between Cast(DATE_FORMAT($__timeFrom(), \"%Y%m%d\") as bigint) and Cast(DATE_FORMAT($__timeTo(), \"%Y%m%d\") as bigint)\nand event.event_time between $__unixEpochFrom()000 and $__unixEpochTo()000\nand event.lib in ($lib)\nand event.event_name in ('page')\nand event.goods_id in ($goods_id)\nand event.page_name = 'goods_details'\ngroup by 1,2\norder by 1",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "value"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "timeColumn": "time",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "商品详情页分商品访问趋势（设备去重）",
+          "type": "timeseries"
+        }
+      ],
+      "title": "D3 📈 流量分产品端分析：单品分析",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 39
+      },
+      "id": 77,
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "auto",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              },
+              "unit": "locale"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "click_rate"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 10
+          },
+          "id": 75,
+          "maxPerRow": 2,
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right",
+              "sortBy": "Total",
+              "sortDesc": true
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "pluginVersion": "8.3.0-beta2",
+          "repeatDirection": "h",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "time_series",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT cast(cast(((event_time-0*60*60*1000)/1000)/($group_stamp) as signed)*$group_stamp as signed) as time\n\n,case when coalesce(event.source,'')='' then\n    concat('APP：',coalesce(concat('',dict_page_name.dict_value),concat('',coalesce(event.ref_page_name,'未知来源'),'（字典待添加）')) )\nelse\nconcat('渠道：',coalesce(\n  case\n    when not dict_mod_source2.dict_value is null then concat('',dict_mod_source2.dict_value)\n  end,\n  case\n    when json_exists(source,'$.src')=1 then concat('',get_json_string(event.source,'$.src'),'（字典待添加）')\n  end,\n  case\n    when not dict_mod_source.dict_value is null then concat('',dict_mod_source.dict_value)\n  end,\n  case\n    when event.source <> '' and length(event.source)<32 then concat('',event.source,'（字典待添加）')\n  end,\n  '无')) end as metric\n,count(distinct device_id) as 设备\nFROM xm.event event\nleft join blueEyes.attr_dict_value dict_mod_source on dict_mod_source.dict_id=11 and dict_mod_source.dict_key = event.source\nleft join blueEyes.attr_dict_value dict_mod_source2 on dict_mod_source2.dict_id=11 and dict_mod_source2.dict_key = get_json_string(event.source,'$.src')\nleft join blueEyes.attr_dict_value dict_page_name on dict_page_name.dict_id=3 and dict_page_name.dict_key = coalesce(event.ref_page_name,'')\nWHERE\nevent.date between Cast(DATE_FORMAT($__timeFrom(), \"%Y%m%d\") as bigint) and Cast(DATE_FORMAT($__timeTo(), \"%Y%m%d\") as bigint)\nand event.event_time between $__unixEpochFrom()000 and $__unixEpochTo()000\nand event.lib in ($lib)\nand event.event_name in ('page')\nand event.goods_id in ($goods_id)\nand event.page_name = 'goods_details'\ngroup by 1,2\norder by 1",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "value"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "timeColumn": "time",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "商品详情页分商品访问趋势（设备去重）",
+          "type": "timeseries"
+        }
+      ],
+      "title": "D4 📈 流量分来源渠道分析：单品分析",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 40
+      },
+      "id": 79,
+      "panels": [
+        {
+          "description": "",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "auto",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              },
+              "unit": "locale"
+            },
+            "overrides": [
+              {
+                "__systemRef": "hideSeriesFrom",
+                "matcher": {
+                  "id": "byNames",
+                  "options": {
+                    "mode": "exclude",
+                    "names": [
+                      "订单数"
+                    ],
+                    "prefix": "All except:",
+                    "readOnly": true
+                  }
+                },
+                "properties": [
+                  {
+                    "id": "custom.hideFrom",
+                    "value": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": true
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 13,
+            "w": 24,
+            "x": 0,
+            "y": 24
+          },
+          "id": 81,
+          "interval": "5m",
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right",
+              "sortBy": "Total",
+              "sortDesc": true
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "time_series",
+              "group": [
+                {
+                  "params": [
+                    "$__interval",
+                    "none"
+                  ],
+                  "type": "time"
+                }
+              ],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT $__timeGroupAlias(goods_order.add_time,'$group_var'),\n        count(goods_order.id) as \"订单数\"\nFROM mg_ecom.ref_order_goods ref_order_goods\n  inner join mg_ecom.goods_order goods_order \n  on ref_order_goods.order_id=goods_order.id\nWHERE\n  $__timeFilter(goods_order.add_time)\n  and ref_order_goods.goods_id in ($goods_id)\n  and goods_order.order_source<>2\n  and goods_order.pay_status=1\n  and ref_order_goods.is_apply_refund <> 8 \n  and goods_order.ostatus in ( 1,2,3,4 ) \n  group by 1\n  order by 1",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "id"
+                    ],
+                    "type": "column"
+                  },
+                  {
+                    "params": [
+                      "avg"
+                    ],
+                    "type": "aggregate"
+                  },
+                  {
+                    "params": [
+                      "sales_amount"
+                    ],
+                    "type": "alias"
+                  }
+                ],
+                [
+                  {
+                    "params": [
+                      "refund_amount"
+                    ],
+                    "type": "column"
+                  },
+                  {
+                    "params": [
+                      "avg"
+                    ],
+                    "type": "aggregate"
+                  },
+                  {
+                    "params": [
+                      "refund_amount"
+                    ],
+                    "type": "alias"
+                  }
+                ]
+              ],
+              "table": "goods_order",
+              "timeColumn": "add_time",
+              "timeColumnType": "datetime",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            },
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "time_series",
+              "group": [
+                {
+                  "params": [
+                    "$__interval",
+                    "none"
+                  ],
+                  "type": "time"
+                }
+              ],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT $__timeGroupAlias(goods_order.add_time,'$group_var'),\n        count(ref_order_goods.goods_num) as \"商品件数\"\nFROM mg_ecom.ref_order_goods ref_order_goods\n  inner join mg_ecom.goods_order goods_order \n  on ref_order_goods.order_id=goods_order.id\nWHERE\n  $__timeFilter(goods_order.add_time)\n  and ref_order_goods.goods_id in ($goods_id)\n  and goods_order.order_source<>2\n  and goods_order.pay_status=1\n  and ref_order_goods.is_apply_refund <> 8 \n  and goods_order.ostatus in ( 1,2,3,4 ) \n  group by 1\n  order by 1",
+              "refId": "B",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "id"
+                    ],
+                    "type": "column"
+                  },
+                  {
+                    "params": [
+                      "avg"
+                    ],
+                    "type": "aggregate"
+                  },
+                  {
+                    "params": [
+                      "sales_amount"
+                    ],
+                    "type": "alias"
+                  }
+                ],
+                [
+                  {
+                    "params": [
+                      "refund_amount"
+                    ],
+                    "type": "column"
+                  },
+                  {
+                    "params": [
+                      "avg"
+                    ],
+                    "type": "aggregate"
+                  },
+                  {
+                    "params": [
+                      "refund_amount"
+                    ],
+                    "type": "alias"
+                  }
+                ]
+              ],
+              "table": "goods_order",
+              "timeColumn": "add_time",
+              "timeColumnType": "datetime",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            },
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "time_series",
+              "group": [
+                {
+                  "params": [
+                    "$__interval",
+                    "none"
+                  ],
+                  "type": "time"
+                }
+              ],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT $__timeGroupAlias(goods_order.add_time,'$group_var'),\n  sum(ref_order_goods.pay_price+ref_order_goods.card_deduct_amount)/100 as \"实收GMV\"\nFROM mg_ecom.ref_order_goods ref_order_goods\n  inner join mg_ecom.goods_order goods_order \n  on ref_order_goods.order_id=goods_order.id\nWHERE\n  $__timeFilter(goods_order.add_time)\n  and ref_order_goods.goods_id in ($goods_id)\n  and goods_order.order_source<>2\n  and goods_order.pay_status=1\n  and ref_order_goods.is_apply_refund <> 8 \n  and goods_order.ostatus in ( 1,2,3,4 ) \n  group by 1\n  order by 1",
+              "refId": "C",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "id"
+                    ],
+                    "type": "column"
+                  },
+                  {
+                    "params": [
+                      "avg"
+                    ],
+                    "type": "aggregate"
+                  },
+                  {
+                    "params": [
+                      "sales_amount"
+                    ],
+                    "type": "alias"
+                  }
+                ],
+                [
+                  {
+                    "params": [
+                      "refund_amount"
+                    ],
+                    "type": "column"
+                  },
+                  {
+                    "params": [
+                      "avg"
+                    ],
+                    "type": "aggregate"
+                  },
+                  {
+                    "params": [
+                      "refund_amount"
+                    ],
+                    "type": "alias"
+                  }
+                ]
+              ],
+              "table": "goods_order",
+              "timeColumn": "add_time",
+              "timeColumnType": "datetime",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "成单趋势",
+          "type": "timeseries"
+        }
+      ],
+      "title": "E1 🛍️ 订单趋势分析",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 41
+      },
+      "id": 100,
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "description": "",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "auto",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              },
+              "unit": "locale"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 13,
+            "w": 24,
+            "x": 0,
+            "y": 12
+          },
+          "id": 101,
+          "interval": "5m",
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right",
+              "sortBy": "Total",
+              "sortDesc": true
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "time_series",
+              "group": [
+                {
+                  "params": [
+                    "$__interval",
+                    "none"
+                  ],
+                  "type": "time"
+                }
+              ],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT $__timeGroupAlias(goods_order.add_time,'$group_var'),\nCOALESCE(dict_mod_source.dict_value,ref_order_goods.source_id) as \"metric\",\n        count(goods_order.id) as \"订单数\"\nFROM mg_ecom.ref_order_goods_all ref_order_goods\n  inner join mg_ecom.goods_order_all goods_order \n  on ref_order_goods.order_id=goods_order.id\nLEFT join blueEyes.attr_dict_value dict_mod_source on dict_mod_source.dict_id=11 and dict_mod_source.dict_key = ref_order_goods.source_id\nWHERE\n  $__timeFilter(goods_order.add_time)\n  and ref_order_goods.goods_id in ($goods_id)\n  and goods_order.order_source<>2\n  and goods_order.pay_status=1\n  and ref_order_goods.is_apply_refund <> 8 \n  and goods_order.ostatus in ( 1,2,3,4 ) \n  group by 1,2\n  order by 1",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "id"
+                    ],
+                    "type": "column"
+                  },
+                  {
+                    "params": [
+                      "avg"
+                    ],
+                    "type": "aggregate"
+                  },
+                  {
+                    "params": [
+                      "sales_amount"
+                    ],
+                    "type": "alias"
+                  }
+                ],
+                [
+                  {
+                    "params": [
+                      "refund_amount"
+                    ],
+                    "type": "column"
+                  },
+                  {
+                    "params": [
+                      "avg"
+                    ],
+                    "type": "aggregate"
+                  },
+                  {
+                    "params": [
+                      "refund_amount"
+                    ],
+                    "type": "alias"
+                  }
+                ]
+              ],
+              "table": "goods_order",
+              "timeColumn": "add_time",
+              "timeColumnType": "datetime",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "成单趋势（分渠道）",
+          "type": "timeseries"
+        }
+      ],
+      "title": "E2 🛍️ 订单来源分析",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 42
+      },
+      "id": 103,
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              },
+              "unit": "locale"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 24,
+            "x": 0,
+            "y": 13
+          },
+          "id": 98,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": [
+              {
+                "desc": false,
+                "displayName": "source_id"
+              }
+            ]
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "table",
+              "group": [],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT \ncase\n  when $group_by_day = 1 then '汇总'\n  else DATE_FORMAT(add_time,'%Y-%m-%d')\nend as \"日期\",\nCOALESCE(a.dict_value,a.source_id) as \"来源\",\ncount(distinct a.order_id) as \"成单数\",\nsum(goods_num) as \"成单件数\",\ncount(distinct a.uuid) as \"成单人数\",\nsum(goods_price*goods_num/100) as \"有效GMV\",\nsum(pay_price/100) as \"实收金额\",\nsum(shipping_price/100) as \"邮费金额（不去重）\"\n\nfrom \n(SELECT convert(ref_order_goods.order_id,CHAR) as order_id,ref_order_goods.uuid,ref_order_goods.goods_id,\nref_order_goods.sku_id,ref_order_goods.goods_name,\nref_order_goods.market_price,ref_order_goods.goods_num,ref_order_goods.pay_price,\nref_order_goods.goods_price,\nref_order_goods.trans_from,ref_order_goods.trans_from_id,ref_order_goods.session_id,ref_order_goods.rch,ref_order_goods.source_channel,\ngoods_order.order_source,\ngoods_order.source_id,\ngoods_order.pay_status,\ngoods_order.goods_price as order_goods_price,\ngoods_order.pay_price as order_pay_price,\ngoods_order.add_time,\ngoods_order.shipping_price,\nref_order_goods.is_apply_refund,\ngoods_order.ostatus,\ndict_mod_source.dict_value\nFROM mg_ecom.ref_order_goods_all ref_order_goods\n  inner join mg_ecom.goods_order_all goods_order \n  on ref_order_goods.order_id=goods_order.id\nLEFT join blueEyes.attr_dict_value dict_mod_source on dict_mod_source.dict_id=11 and dict_mod_source.dict_key = ref_order_goods.source_id\n\nWHERE\n  $__timeFilter(goods_order.add_time)\n  and ref_order_goods.goods_id in ($goods_id)\n  ) a\nwhere 1=1\nand a.pay_status=1\n  and a.is_apply_refund <> 8 \n  and a.ostatus in ( 1,2,3,4 ) \ngroup by 1,2\norder by 1",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "active_info",
+              "timeColumn": "begin_time",
+              "timeColumnType": "timestamp",
+              "where": []
+            }
+          ],
+          "title": "有效成单日报表",
+          "type": "table"
+        }
+      ],
+      "title": "E3 🛍️ 订单来源明细",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 43
+      },
+      "id": 47,
+      "panels": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Mixed --"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "goods_name"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 360
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "item"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 117
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "item_id"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 69
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 12,
+            "w": 24,
+            "x": 0,
+            "y": 17
+          },
+          "id": 48,
+          "maxPerRow": 2,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": []
+          },
+          "pluginVersion": "8.3.0",
+          "repeat": "goods_id",
+          "repeatDirection": "v",
+          "targets": [
+            {
+              "datasource": {
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select 1 as item_id,'商品ID' as item,concat('',goods_info.goods_id) as content from mg_ecom.goods_info where goods_info.goods_id=$goods_id\nunion\nselect 2 as item_id,'品名' as item,goods_info.goods_name as content from mg_ecom.goods_info where goods_info.goods_id=$goods_id\nunion\nselect 3 as item_id,'关键字' as item,goods_info.keywords as content from mg_ecom.goods_info where goods_info.goods_id=$goods_id\nunion\nselect 4 as item_id,'营销短语' as item,goods_info.goods_remark as content from mg_ecom.goods_info where goods_info.goods_id=$goods_id\nunion\nselect 5 as item_id,'圈层' as item,sys_goods_label.label_name as content\n  from mg_ecom.goods_info \n  join mg_ecom.goods_label goods_label on goods_label.goods_id=goods_info.goods_id\n  join mg_ecom.sys_goods_label sys_goods_label on sys_goods_label.label_id=goods_label.label_id and sys_goods_label.label_type=101\n  where goods_info.goods_id=$goods_id\nunion\nselect 11 as item_id,'采购员BD' as item,goods_info.purchase_no as content from mg_ecom.goods_info where goods_info.goods_id=$goods_id\nunion\nselect 15 as item_id,'商品视频' as item,case when goods_info.is_video=1 then '有视频' else '无视频' end as content from mg_ecom.goods_info where goods_info.goods_id=$goods_id\nunion\nselect 16 as item_id,'白底图' as item,case when JSON_UNQUOTE(JSON_EXTRACT(goods_info.other_info,'$.white_img')) is null then '无白底图' else '有白底图' end as content from mg_ecom.goods_info where goods_info.goods_id=$goods_id\n\norder by item_id",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "floor_id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "sys_special_floor",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "$goods_id 商品基本信息",
+          "transformations": [],
+          "type": "table"
+        }
+      ],
+      "title": "H1 📔 商品详情信息",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 44
+      },
+      "id": 92,
+      "panels": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Mixed --"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "goods_name"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 360
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "类目"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 299
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "品名"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 255
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 12,
+            "w": 24,
+            "x": 0,
+            "y": 12
+          },
+          "id": 90,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": []
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select \ngoods_info.goods_id as '商品ID'\n,goods_info.goods_name as '品名'\n,sys_goods_label.label_name as '圈层'\n,case\nwhen JSON_EXTRACT(goods_info.other_info, '$.goods_type') = 16 then '追光卡虚拟小卡'\nwhen JSON_EXTRACT(goods_info.other_info, '$.goods_type') = 17 then '追光卡实体小卡'\nelse concat('新：',JSON_EXTRACT(goods_info.other_info, '$.goods_type'))\nend as '商品类型'\n,goods_info.cat_id1 as \"3级类目ID\"\n,goods_info.cat_id2 as \"1级类目ID\"\n,goods_info.cat_id3 as \"2级类目ID\"\n,concat(s1.cname,'->',s2.cname,'->',s3.cname) as \"类目\"\n,case when goods_info.is_online=1 then '上线中' else '未上线' end as \"状态\"\n,purchase_no as \"BD\"\nfrom\n  mg_ecom.goods_info\n  join mg_ecom.goods_store t1 on goods_info.store_id = t1.id\n  join mg_ecom.business_user r1 on t1.business_id = r1.business_id\n  JOIN  mg_ecom.sys_goods_category s2  ON goods_info.cat_id3 = s2.id\n  JOIN  mg_ecom.sys_goods_category s3  ON goods_info.cat_id1 = s3.id\n  JOIN  mg_ecom.sys_goods_category s1  ON goods_info.cat_id2 = s1.id\n  join mg_ecom.goods_label goods_label on goods_label.goods_id=goods_info.goods_id\n  join mg_ecom.sys_goods_label sys_goods_label on sys_goods_label.label_id=goods_label.label_id and sys_goods_label.label_type=101\nwhere 1=1\nand (goods_label.label_id in ($label_id) or concat($label_id) = '0')\nand concat('',JSON_EXTRACT(goods_info.other_info, '$.goods_type')) in ($goods_type)\norder by goods_info.goods_id desc\nlimit 1000",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "floor_id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "sys_special_floor",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "商品列表 ($goods_type)",
+          "transformations": [],
+          "type": "table"
+        }
+      ],
+      "title": "I1 📦 指定圈层商品分商品类型筛选",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 45
+      },
+      "id": 4,
+      "panels": [
+        {
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 25
+          },
+          "id": 39,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "table",
+              "group": [],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select cate3.id as __value\n,concat(cate1.cname,' - ',cate2.cname,' - ',cate3.cname) as __text \nfrom mg_ecom.sys_goods_category cate3\njoin mg_ecom.sys_goods_category cate2 on cate2.rank=2 and cate2.id = cate3.fid\njoin mg_ecom.sys_goods_category cate1 on cate1.rank=1 and cate1.id = cate2.fid\nwhere cate3.rank=3\norder by cate1.id,cate2.sort,cate3.sort",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "floor_id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "sys_special_floor",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "Panel Title",
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Mixed --"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "goods_name"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 360
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 12,
+            "x": 12,
+            "y": 25
+          },
+          "id": 8,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": [
+              {
+                "desc": true,
+                "displayName": "page_pv_sum"
+              }
+            ]
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select \ngoods_info.goods_id __value\n,concat('',goods_info.goods_id,' - ',goods_info.goods_name) __text\nfrom\n  mg_ecom.goods_info\n  join mg_ecom.goods_label goods_label on goods_label.goods_id=goods_info.goods_id\n  join mg_ecom.sys_goods_label sys_goods_label on sys_goods_label.label_id=goods_label.label_id and sys_goods_label.label_type=101\nwhere 1=1\nand (goods_info.cat_id1 in ($cat_id1) or concat($cat_id1) = '0')\nand (goods_label.label_id in ($label_id) or concat($label_id) = '0')\norder by goods_info.goods_id desc\nlimit 1000\n",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "order_refunds_goods",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "商品主表（mg_ecom.goods_info）",
+          "transformations": [],
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "mixed",
+            "uid": "-- Mixed --"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "goods_name"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 360
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 11,
+            "w": 24,
+            "x": 0,
+            "y": 34
+          },
+          "id": 41,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": [
+              {
+                "desc": true,
+                "displayName": "page_pv_sum"
+              }
+            ]
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select\n  goods_info.*\nFROM mg_ecom.goods_info \nlimit 11\n-- where goods_id = '$query_goods_id'",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "order_refunds_goods",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "商品主表（mg_ecom.goods_info）",
+          "transformations": [],
+          "type": "table"
+        },
+        {
+          "description": "",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 24,
+            "x": 0,
+            "y": 45
+          },
+          "id": 17,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": [
+              {
+                "desc": false,
+                "displayName": "id"
+              }
+            ]
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "table",
+              "group": [],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select * from mg_ecom.sys_goods_category\n-- where `rank`=2",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "floor_id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "sys_special_floor",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "商品分类表（mg_ecom.sys_goods_category）",
+          "type": "table"
+        },
+        {
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 54
+          },
+          "id": 51,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "table",
+              "group": [],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT\n*\nFROM goods_sku\nwhere goods_id in ($goods_id)\nlimit 1",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "floor_id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "goods_sku",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": []
+            }
+          ],
+          "title": "goods_sku",
+          "type": "table"
+        }
+      ],
+      "title": "X4 🔞 数据结构：业务表",
+      "type": "row"
+    }
+  ],
+  "refresh": "",
+  "schemaVersion": 33,
+  "style": "dark",
+  "tags": [],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "datasource": {
+          "type": "mysql",
+          "uid": "girE4EFIz"
+        },
+        "definition": "SELECT\ndict_key as __value , CAST(dict_value as CHAR) as __text\nFROM\n  blueEyes.attr_dict_value\nwhere\n  dict_id = 1\n  order by case\nwhen dict_key = 'ios' then '0'\nwhen dict_key = 'android' then '1'\nwhen dict_key = 'msite' then '2'\nwhen dict_key = 'xmmini' then '3'\nwhen dict_key = 'h5' then '4'\nelse dict_key\n end",
+        "hide": 0,
+        "includeAll": true,
+        "label": "端",
+        "multi": true,
+        "name": "lib",
+        "options": [],
+        "query": "SELECT\ndict_key as __value , CAST(dict_value as CHAR) as __text\nFROM\n  blueEyes.attr_dict_value\nwhere\n  dict_id = 1\n  order by case\nwhen dict_key = 'ios' then '0'\nwhen dict_key = 'android' then '1'\nwhen dict_key = 'msite' then '2'\nwhen dict_key = 'xmmini' then '3'\nwhen dict_key = 'h5' then '4'\nelse dict_key\n end",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "auto": false,
+        "auto_count": 30,
+        "auto_min": "10s",
+        "current": {
+          "selected": false,
+          "text": "1d",
+          "value": "1d"
+        },
+        "hide": 0,
+        "label": "汇总参数",
+        "name": "group_var",
+        "options": [
+          {
+            "selected": false,
+            "text": "1m",
+            "value": "1m"
+          },
+          {
+            "selected": false,
+            "text": "10m",
+            "value": "10m"
+          },
+          {
+            "selected": false,
+            "text": "30m",
+            "value": "30m"
+          },
+          {
+            "selected": false,
+            "text": "1h",
+            "value": "1h"
+          },
+          {
+            "selected": false,
+            "text": "6h",
+            "value": "6h"
+          },
+          {
+            "selected": false,
+            "text": "12h",
+            "value": "12h"
+          },
+          {
+            "selected": true,
+            "text": "1d",
+            "value": "1d"
+          },
+          {
+            "selected": false,
+            "text": "7d",
+            "value": "7d"
+          },
+          {
+            "selected": false,
+            "text": "14d",
+            "value": "14d"
+          },
+          {
+            "selected": false,
+            "text": "30d",
+            "value": "30d"
+          }
+        ],
+        "query": "1m,10m,30m,1h,6h,12h,1d,7d,14d,30d",
+        "queryValue": "",
+        "refresh": 2,
+        "skipUrlSync": false,
+        "type": "interval"
+      },
+      {
+        "current": {
+          "selected": false,
+          "text": "86400",
+          "value": "86400"
+        },
+        "definition": "SELECT *\nFROM (select\n    CASE\n    WHEN '$group_var' = '1m' THEN\n    60\n    END AS __text\nUNION\nselect\n    CASE\n    WHEN '$group_var' = '10m' THEN\n    600\n    END AS __text\nUNION\nselect\n    CASE\n    WHEN '$group_var' = '30m' THEN\n    1800\n    END AS __text\nUNION\nselect\n    CASE\n    WHEN '$group_var' = '1h' THEN\n    3600\n    END AS __text\nUNION\nselect\n    CASE\n    WHEN '$group_var' = '6h' THEN\n    21600\n    END AS __text\nUNION\nselect\n    CASE\n    WHEN '$group_var' = '12h' THEN\n    43200\n    END AS __text\nUNION\nselect\n    CASE\n    WHEN '$group_var' = '1d' THEN\n    86400\n    END AS __text\nUNION\nselect\n    CASE\n    WHEN '$group_var' = '7d' THEN\n    86400 *7\n    END AS __text\nUNION\nselect\n    CASE\n    WHEN '$group_var' = '14d' THEN\n    86400 *14\n    END AS __text\nUNION\nselect\n    CASE\n    WHEN '$group_var' = '30d' THEN\n    86400 *30\n    END AS __text )\nWHERE NOT __text is null",
+        "hide": 2,
+        "includeAll": false,
+        "multi": false,
+        "name": "group_stamp",
+        "options": [],
+        "query": "SELECT *\nFROM (select\n    CASE\n    WHEN '$group_var' = '1m' THEN\n    60\n    END AS __text\nUNION\nselect\n    CASE\n    WHEN '$group_var' = '10m' THEN\n    600\n    END AS __text\nUNION\nselect\n    CASE\n    WHEN '$group_var' = '30m' THEN\n    1800\n    END AS __text\nUNION\nselect\n    CASE\n    WHEN '$group_var' = '1h' THEN\n    3600\n    END AS __text\nUNION\nselect\n    CASE\n    WHEN '$group_var' = '6h' THEN\n    21600\n    END AS __text\nUNION\nselect\n    CASE\n    WHEN '$group_var' = '12h' THEN\n    43200\n    END AS __text\nUNION\nselect\n    CASE\n    WHEN '$group_var' = '1d' THEN\n    86400\n    END AS __text\nUNION\nselect\n    CASE\n    WHEN '$group_var' = '7d' THEN\n    86400 *7\n    END AS __text\nUNION\nselect\n    CASE\n    WHEN '$group_var' = '14d' THEN\n    86400 *14\n    END AS __text\nUNION\nselect\n    CASE\n    WHEN '$group_var' = '30d' THEN\n    86400 *30\n    END AS __text )\nWHERE NOT __text is null",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {
+          "selected": false,
+          "text": "全量汇总",
+          "value": "1"
+        },
+        "hide": 0,
+        "includeAll": false,
+        "label": "是否汇总",
+        "multi": false,
+        "name": "group_by_day",
+        "options": [
+          {
+            "selected": false,
+            "text": "日报表",
+            "value": "0"
+          },
+          {
+            "selected": true,
+            "text": "全量汇总",
+            "value": "1"
+          }
+        ],
+        "query": "日报表 : 0 , 全量汇总 : 1",
+        "queryValue": "",
+        "skipUrlSync": false,
+        "type": "custom"
+      },
+      {
+        "allValue": "0",
+        "current": {
+          "selected": true,
+          "text": [
+            "学分工作室"
+          ],
+          "value": [
+            "1086"
+          ]
+        },
+        "definition": "select label_id __value, label_name __text from mg_ecom.sys_goods_label where label_type = 101;",
+        "hide": 0,
+        "includeAll": true,
+        "label": "圈层标签",
+        "multi": true,
+        "name": "label_id",
+        "options": [],
+        "query": "select label_id __value, label_name __text from mg_ecom.sys_goods_label where label_type = 101;",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "allValue": "0",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "definition": "select cate3.id as __value\n,concat(cate1.cname,' - ',cate2.cname,' - ',cate3.cname) as __text \nfrom mg_ecom.sys_goods_category cate3\njoin mg_ecom.sys_goods_category cate2 on cate2.rank=2 and cate2.id = cate3.fid\njoin mg_ecom.sys_goods_category cate1 on cate1.rank=1 and cate1.id = cate2.fid\nwhere cate3.rank=3\norder by cate1.id,cate2.sort,cate3.sort",
+        "hide": 0,
+        "includeAll": true,
+        "label": "分类",
+        "multi": true,
+        "name": "cat_id1",
+        "options": [],
+        "query": "select cate3.id as __value\n,concat(cate1.cname,' - ',cate2.cname,' - ',cate3.cname) as __text \nfrom mg_ecom.sys_goods_category cate3\njoin mg_ecom.sys_goods_category cate2 on cate2.rank=2 and cate2.id = cate3.fid\njoin mg_ecom.sys_goods_category cate1 on cate1.rank=1 and cate1.id = cate2.fid\nwhere cate3.rank=3\norder by cate1.id,cate2.sort,cate3.sort",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {
+          "selected": false,
+          "text": "125 - 福袋盲盒",
+          "value": "125"
+        },
+        "datasource": {
+          "type": "mysql",
+          "uid": "girE4EFIz"
+        },
+        "definition": "SELECT\ndict_key as __value , concat('',dict_key,' - ',CAST(dict_value as CHAR)) as __text\nFROM\n  blueEyes.attr_dict_value\nwhere \n  dict_id = 131\norder by CAST(dict_key as int)",
+        "hide": 0,
+        "includeAll": false,
+        "label": "商品类型",
+        "multi": false,
+        "name": "goods_type",
+        "options": [],
+        "query": "SELECT\ndict_key as __value , concat('',dict_key,' - ',CAST(dict_value as CHAR)) as __text\nFROM\n  blueEyes.attr_dict_value\nwhere \n  dict_id = 131\norder by CAST(dict_key as int)",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {
+          "selected": false,
+          "text": "267399",
+          "value": "267399"
+        },
+        "definition": "select \ngoods_info.goods_id __value\n,concat('',goods_info.goods_id,' - ',goods_info.goods_name) __text\nfrom\n  mg_ecom.goods_info\n  join mg_ecom.goods_label goods_label on goods_label.goods_id=goods_info.goods_id\n  join mg_ecom.sys_goods_label sys_goods_label on sys_goods_label.label_id=goods_label.label_id and sys_goods_label.label_type=101\nwhere 1=1\nand (goods_info.cat_id1 in ($cat_id1) or concat($cat_id1) = '0')\nand (goods_label.label_id in ($label_id) or concat($label_id) = '0')\nand (JSON_UNQUOTE(JSON_EXTRACT(goods_info.other_info,'$.goods_type'))='$goods_type')\norder by goods_info.goods_id desc\nlimit 1000\n",
+        "hide": 0,
+        "includeAll": false,
+        "label": "商品ID",
+        "multi": true,
+        "name": "goods_id",
+        "options": [],
+        "query": "select \ngoods_info.goods_id __value\n,concat('',goods_info.goods_id,' - ',goods_info.goods_name) __text\nfrom\n  mg_ecom.goods_info\n  join mg_ecom.goods_label goods_label on goods_label.goods_id=goods_info.goods_id\n  join mg_ecom.sys_goods_label sys_goods_label on sys_goods_label.label_id=goods_label.label_id and sys_goods_label.label_type=101\nwhere 1=1\nand (goods_info.cat_id1 in ($cat_id1) or concat($cat_id1) = '0')\nand (goods_label.label_id in ($label_id) or concat($label_id) = '0')\nand (JSON_UNQUOTE(JSON_EXTRACT(goods_info.other_info,'$.goods_type'))='$goods_type')\norder by goods_info.goods_id desc\nlimit 1000\n",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {
+          "selected": false,
+          "text": "goods_details",
+          "value": "goods_details"
+        },
+        "hide": 2,
+        "includeAll": false,
+        "multi": false,
+        "name": "page_name",
+        "options": [
+          {
+            "selected": true,
+            "text": "goods_details",
+            "value": "goods_details"
+          }
+        ],
+        "query": "goods_details",
+        "skipUrlSync": false,
+        "type": "custom"
+      },
+      {
+        "current": {
+          "selected": false,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "hide": 2,
+        "includeAll": true,
+        "multi": true,
+        "name": "click_id_uncount",
+        "options": [
+          {
+            "selected": true,
+            "text": "All",
+            "value": "$__all"
+          },
+          {
+            "selected": false,
+            "text": "close",
+            "value": "close"
+          },
+          {
+            "selected": false,
+            "text": "cancel",
+            "value": "cancel"
+          },
+          {
+            "selected": false,
+            "text": "login",
+            "value": "login"
+          },
+          {
+            "selected": false,
+            "text": "back",
+            "value": "back"
+          },
+          {
+            "selected": false,
+            "text": "captcha",
+            "value": "captcha"
+          },
+          {
+            "selected": false,
+            "text": "update_now",
+            "value": "update_now"
+          },
+          {
+            "selected": false,
+            "text": "slide",
+            "value": "slide"
+          },
+          {
+            "selected": false,
+            "text": "mute",
+            "value": "mute"
+          },
+          {
+            "selected": false,
+            "text": "coupon_tab",
+            "value": "coupon_tab"
+          },
+          {
+            "selected": false,
+            "text": "order_tab",
+            "value": "order_tab"
+          },
+          {
+            "selected": false,
+            "text": "my",
+            "value": "my"
+          },
+          {
+            "selected": false,
+            "text": "skip",
+            "value": "skip"
+          },
+          {
+            "selected": false,
+            "text": "click_tab",
+            "value": "click_tab"
+          },
+          {
+            "selected": false,
+            "text": "view",
+            "value": "view"
+          }
+        ],
+        "query": "close , cancel , login , back , captcha , update_now , slide , mute , coupon_tab , order_tab , my ,  skip , click_tab , view",
+        "queryValue": "",
+        "skipUrlSync": false,
+        "type": "custom"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "【商品系统】单品查询",
+  "uid": "4JIBRf5Hk",
+  "version": 52,
+  "weekStart": ""
+}

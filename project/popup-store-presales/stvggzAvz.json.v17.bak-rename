@@ -1,0 +1,1334 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": "-- Grafana --",
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "target": {
+          "limit": 100,
+          "matchAny": false,
+          "tags": [],
+          "type": "dashboard"
+        },
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": 445,
+  "iteration": 1796180996777,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 9,
+      "panels": [
+        {
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto",
+                "minWidth": 60
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "receipt_number"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 220
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "activity_name"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 331
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 12,
+            "w": 7,
+            "x": 0,
+            "y": 1
+          },
+          "id": 2,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": []
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "table",
+              "group": [],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select popup_store_activity.id\n,popup_store_activity.activity_name\n,count(distinct popup_store_order.popup_order_id) as order_count\n,sum(popup_store_order_goods.goods_num) as goods_sum\n,sum(popup_store_order_goods.goods_num * popup_store_order_goods.goods_price / 100) as order_amount\nfrom mgeact.popup_store_order\njoin mgeact.popup_store_activity on popup_store_order.aid=popup_store_activity.id and not popup_store_activity.activity_name like '%测试%'\njoin mgeact.popup_store_order_goods on popup_store_order.popup_order_id=popup_store_order_goods.popup_order_id\n\ngroup by 1,2\norder by 1",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "floor_id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "sys_special_floor",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "活动回填单统计",
+          "type": "table"
+        },
+        {
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "auto",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 12,
+            "w": 17,
+            "x": 7,
+            "y": 1
+          },
+          "id": 11,
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right",
+              "sortBy": "Total",
+              "sortDesc": true
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "time_series",
+              "group": [],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT\n  $__timeGroupAlias(popup_store_order.created_at,$group_var)\n  ,popup_store_activity.activity_name as metric\n  ,count(popup_store_order.id) as '单数'\nfrom mgeact.popup_store_order\njoin mgeact.popup_store_activity on popup_store_order.aid=popup_store_activity.id and not popup_store_activity.activity_name like '%测试%'\nwhere $__timeFilter(popup_store_order.created_at)\ngroup by 1,2\norder by 1",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "order_refunds_goods",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "活动数据趋势",
+          "type": "timeseries"
+        }
+      ],
+      "title": "A1 🌍 基本数据",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 1
+      },
+      "id": 14,
+      "panels": [
+        {
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 11,
+            "w": 7,
+            "x": 0,
+            "y": 2
+          },
+          "id": 12,
+          "options": {
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "table",
+              "group": [],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select count(1) as order_count\n,count(case when popup_store_order.audit_status = 0 then 1 end) as order_waiting\n,count(case when popup_store_order.audit_status = 1 then 1 end) as order_pass\n,count(case when popup_store_order.audit_status = 2 then 1 end) as order_refuse\n\nfrom mgeact.popup_store_order\njoin mgeact.popup_store_activity on popup_store_order.aid=popup_store_activity.id and not popup_store_activity.activity_name like '%测试%'\n",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "floor_id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "sys_special_floor",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "活动回填单统计",
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {},
+                "indexByName": {},
+                "renameByName": {
+                  "activity_name": "活动",
+                  "order_count": "总单数",
+                  "order_pass": "已通过",
+                  "order_refuse": "已驳回",
+                  "order_waiting": "待审核"
+                }
+              }
+            }
+          ],
+          "type": "gauge"
+        },
+        {
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto",
+                "minWidth": 60
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "receipt_number"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 220
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "activity_name"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 331
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 11,
+            "w": 17,
+            "x": 7,
+            "y": 2
+          },
+          "id": 15,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": [
+              {
+                "desc": false,
+                "displayName": "活动"
+              }
+            ]
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "table",
+              "group": [],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select popup_store_activity.activity_name\n,count(1) as order_count\n,count(case when popup_store_order.audit_status = 0 then 1 end) as order_waiting\n,count(case when popup_store_order.audit_status = 1 then 1 end) as order_pass\n,count(case when popup_store_order.audit_status = 2 then 1 end) as order_refuse\n\nfrom mgeact.popup_store_order\njoin mgeact.popup_store_activity on popup_store_order.aid=popup_store_activity.id and not popup_store_activity.activity_name like '%测试%'\ngroup by 1",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "floor_id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "sys_special_floor",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "活动回填单统计",
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {},
+                "indexByName": {},
+                "renameByName": {
+                  "activity_name": "活动",
+                  "order_count": "总单数",
+                  "order_pass": "已通过",
+                  "order_refuse": "已驳回",
+                  "order_waiting": "待审核"
+                }
+              }
+            }
+          ],
+          "type": "table"
+        }
+      ],
+      "title": "A2 🌍 审核数据",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 2
+      },
+      "id": 25,
+      "panels": [
+        {
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto",
+                "minWidth": 60
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "receipt_number"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 220
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "activity_name"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 331
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "popup_order_id"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 268
+                  },
+                  {
+                    "id": "unit",
+                    "value": "string"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "uuid"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 334
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "goods_fee"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 129
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "consignee"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 108
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 12,
+            "w": 24,
+            "x": 0,
+            "y": 3
+          },
+          "id": 23,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "frameIndex": 0,
+            "showHeader": true,
+            "sortBy": [
+              {
+                "desc": false,
+                "displayName": "address"
+              }
+            ]
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select popup_store_activity.activity_name\n,popup_store_order.uuid\n,popup_store_order.consignee\n,popup_store_order.province\n,popup_store_order.city\n,popup_store_order.district\n,popup_store_order.street\n,popup_store_order.address\n,popup_store_order.mobile\n,popup_store_order.updated_at\n,popup_store_order_goods.goods_id\n,popup_store_order_goods.sku_id\n,popup_store_order_goods.goods_name\n,popup_store_order_goods.spec1\n,popup_store_order_goods.spec2\n,popup_store_order_goods.goods_num\n,popup_store_order_goods.goods_price\n,popup_store_order_goods.pay_fee\n\n\n\nfrom mgeact.popup_store_order_goods\njoin mgeact.popup_store_order on popup_store_order.popup_order_id =  popup_store_order_goods.popup_order_id\njoin mgeact.popup_store_activity on popup_store_order.aid=popup_store_activity.id and not popup_store_activity.activity_name like '%测试%'\nwhere popup_store_order.audit_status = 0\n",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "floor_id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "sys_special_floor",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            },
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": true,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select * from mgeact.popup_store_order_goods",
+              "refId": "B",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "floor_id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "sys_special_floor",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            },
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": true,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select popup_store_activity.activity_name\n,popup_store_order.*\nfrom mgeact.popup_store_order\njoin mgeact.popup_store_activity on popup_store_order.aid=popup_store_activity.id and not popup_store_activity.activity_name like '%测试%'\nwhere popup_store_order.audit_status = 0\n",
+              "refId": "C",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "floor_id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "sys_special_floor",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "待确认回填单商品明细",
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "aid": true,
+                  "audit_status": true,
+                  "auditor_id": true,
+                  "created_at": true,
+                  "fx_order_id": true,
+                  "fx_sync_remark": true,
+                  "fx_sync_status": true,
+                  "id": true,
+                  "receipt_images": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "activity_name": "活动",
+                  "order_count": "总单数",
+                  "order_pass": "已通过",
+                  "order_refuse": "已驳回",
+                  "order_waiting": "待审核"
+                }
+              }
+            }
+          ],
+          "type": "table"
+        }
+      ],
+      "title": "A3 📦 待确认回填单商品明细",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 3
+      },
+      "id": 18,
+      "panels": [
+        {
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 24,
+            "x": 0,
+            "y": 4
+          },
+          "id": 16,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto"
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "table",
+              "group": [],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select\n  count(distinct goods_order.id) as order_count,\n  sum(ref_order_goods.goods_price * ref_order_goods.goods_num)/100 as goods_price_union,\n  sum(ref_order_goods.pay_price+ref_order_goods.card_deduct_amount)/100 as pay_price_union,\n  --sum(ref_order_goods.cost_price+ref_order_goods.platform_cupon_price+ref_order_goods.activity_price+ref_order_goods.card_deduct_amount)/100 as cost_price_union,\n  -- sum(ref_order_goods.platform_cupon_price+ref_order_goods.activity_price)/100 as subsidy_price_union,\n  sum(ref_order_goods.goods_num) as goods_num_union,\n  count(distinct goods_order.uuid) as uv,\n  sum(ref_order_goods.goods_num) / count(distinct goods_order.uuid) as goods_price_uv\nFROM mg_ecom.ref_order_goods ref_order_goods\njoin mg_ecom.goods_order goods_order on goods_order.id = ref_order_goods.order_id\nWHERE $__timeFilter(goods_order.create_time)\n  and goods_order.pay_status=1\n  and ref_order_goods.is_apply_refund <> 8 \n  and goods_order.ostatus in ( 1,2,3,4 ) \n  and goods_order.order_type=28\n-- popup_presales_receipt_number\nlimit 1",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "floor_id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "sys_special_floor",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "Panel Title",
+          "type": "stat"
+        }
+      ],
+      "title": "B1 🛍️ 订单数据",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "id": 21,
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "popup_presales_receipt_number"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "string"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "order_id"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "string"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "other_info"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 987
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 24,
+            "x": 0,
+            "y": 4
+          },
+          "id": 19,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": []
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "table",
+              "group": [],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select\nDATE_ADD(ref_order_goods.create_time, INTERVAL -8 HOUR) as \"时间\"\n,convert(ref_order_goods.order_id,CHAR) order_id\n,ref_order_goods.goods_name\n,ref_order_goods.uuid\n-- ,ref_order_goods.out_order_no\n-- ,goods_order.other_info\n,convert(get_json_string(goods_order.other_info,'$.popup_presales_receipt_number'),CHAR) as popup_presales_receipt_number\n\nFROM mg_ecom.ref_order_goods ref_order_goods\njoin mg_ecom.goods_order goods_order on goods_order.id = ref_order_goods.order_id\nWHERE $__timeFilter(goods_order.create_time)\n  and goods_order.pay_status=1\n  and ref_order_goods.is_apply_refund <> 8 \n  and goods_order.ostatus in ( 1,2,3,4 ) \n  and goods_order.order_type=28\norder by goods_order.create_time",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "floor_id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "sys_special_floor",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "Panel Title",
+          "type": "table"
+        }
+      ],
+      "title": "B2 🛍️ 订单明细数据",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "id": 28,
+      "panels": [
+        {
+          "datasource": null,
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto",
+                "minWidth": 60
+              },
+              "mappings": [],
+              "noValue": "0",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*(订单号|小票编号|手机号|用户UUID).*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "string"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "活动"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 260
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "快闪订单号"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 180
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "付款小票编号"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 200
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "收货地址"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 320
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 12,
+            "w": 24,
+            "x": 0,
+            "y": 6
+          },
+          "id": 29,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": []
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "yC_9d2Pnz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select\npopup_store_activity.activity_name\n,popup_store_order.id as order_id\n,convert(popup_store_order.popup_order_id,CHAR) as popup_order_id\n,popup_store_order.uuid\n,popup_store_order.consignee\n,popup_store_order.mobile\n,popup_store_order.province\n,popup_store_order.city\n,popup_store_order.district\n,popup_store_order.street\n,popup_store_order.address\n,concat_ws('',popup_store_order.province,popup_store_order.city,popup_store_order.district,popup_store_order.street,popup_store_order.address) as full_address\n,popup_store_order.receipt_number\n,popup_store_order.goods_fee\n,popup_store_order.shipping_fee\n,popup_store_order.pay_fee\n,popup_store_order.add_type\n,popup_store_order.remark\n,case popup_store_order.audit_status\n  when -2 then '待处理'\n  when -1 then '待补全'\n  when 0 then '待审核'\n  when 1 then '已通过'\n  when 2 then '已驳回'\n  else concat('未知(',popup_store_order.audit_status,')')\n end as audit_status_text\n,DATE_ADD(popup_store_order.created_at, INTERVAL -8 HOUR) as created_at\n,DATE_ADD(popup_store_order.updated_at, INTERVAL -8 HOUR) as updated_at\n\nfrom mgeact.popup_store_order\njoin mgeact.popup_store_activity on popup_store_order.aid = popup_store_activity.id\n  and not popup_store_activity.activity_name like '%测试%'\nwhere (0 = $aid or popup_store_order.aid = $aid)\n  and popup_store_order.audit_status = $audit_status\norder by popup_store_order.created_at desc",
+              "refId": "A",
+              "select": [],
+              "table": "popup_store_order",
+              "timeColumn": "",
+              "timeColumnType": "timestamp",
+              "where": []
+            }
+          ],
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {},
+                "indexByName": {},
+                "renameByName": {
+                  "add_type": "添加类型",
+                  "audit_status_text": "审核状态",
+                  "consignee": "收货人",
+                  "created_at": "创建时间",
+                  "goods_fee": "商品总额",
+                  "mobile": "手机号",
+                  "order_id": "订单ID",
+                  "pay_fee": "实付金额",
+                  "popup_order_id": "快闪订单号",
+                  "receipt_number": "付款小票编号",
+                  "remark": "备注",
+                  "shipping_fee": "运费",
+                  "updated_at": "更新时间",
+                  "uuid": "用户UUID",
+                  "activity_name": "活动",
+                  "province": "省份",
+                  "city": "城市",
+                  "district": "区县",
+                  "street": "街道",
+                  "address": "详细地址",
+                  "full_address": "收货地址"
+                }
+              }
+            }
+          ],
+          "title": "活动订单审核明细",
+          "type": "table"
+        }
+      ],
+      "title": "A4 📦 回填单明细（$aid / $audit_status）",
+      "type": "row"
+    }
+  ],
+  "schemaVersion": 33,
+  "style": "dark",
+  "tags": [],
+  "templating": {
+    "list": [
+      {
+        "allValue": "0",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "mysql",
+          "uid": "yC_9d2Pnz"
+        },
+        "definition": "select id __value,concat('',id,' : ',activity_name) __text\nfrom mgeact.popup_store_activity\nwhere not activity_name like '%测试%'\norder by id desc",
+        "hide": 0,
+        "includeAll": true,
+        "label": "活动",
+        "multi": false,
+        "name": "aid",
+        "options": [],
+        "query": "select id __value,concat('',id,' : ',activity_name) __text\nfrom mgeact.popup_store_activity\nwhere not activity_name like '%测试%'\norder by id desc",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {
+          "selected": false,
+          "text": "待审核",
+          "value": "0"
+        },
+        "hide": 0,
+        "includeAll": false,
+        "label": "审核状态",
+        "multi": false,
+        "name": "audit_status",
+        "options": [],
+        "query": "-2:待处理,-1:待补全,0:待审核,1:已通过,2:已驳回",
+        "skipUrlSync": false,
+        "type": "custom"
+      },
+      {
+        "auto": false,
+        "auto_count": 30,
+        "auto_min": "10s",
+        "current": {
+          "selected": false,
+          "text": "1h",
+          "value": "1h"
+        },
+        "hide": 0,
+        "label": "汇总参数",
+        "name": "group_var",
+        "options": [
+          {
+            "selected": false,
+            "text": "1m",
+            "value": "1m"
+          },
+          {
+            "selected": false,
+            "text": "10m",
+            "value": "10m"
+          },
+          {
+            "selected": false,
+            "text": "30m",
+            "value": "30m"
+          },
+          {
+            "selected": true,
+            "text": "1h",
+            "value": "1h"
+          },
+          {
+            "selected": false,
+            "text": "6h",
+            "value": "6h"
+          },
+          {
+            "selected": false,
+            "text": "12h",
+            "value": "12h"
+          },
+          {
+            "selected": false,
+            "text": "1d",
+            "value": "1d"
+          },
+          {
+            "selected": false,
+            "text": "7d",
+            "value": "7d"
+          },
+          {
+            "selected": false,
+            "text": "14d",
+            "value": "14d"
+          },
+          {
+            "selected": false,
+            "text": "30d",
+            "value": "30d"
+          }
+        ],
+        "query": "1m,10m,30m,1h,6h,12h,1d,7d,14d,30d",
+        "queryValue": "",
+        "refresh": 2,
+        "skipUrlSync": false,
+        "type": "interval"
+      },
+      {
+        "current": {
+          "selected": false,
+          "text": "3600",
+          "value": "3600"
+        },
+        "definition": "select * from \n(select  \ncase when '$group_var' = '1m' then 60 \nend as __text\nunion \nselect  \ncase when '$group_var' = '10m' then 600 \nend as __text\nunion \nselect  \ncase when '$group_var' = '30m' then 1800 \nend as __text\nunion \nselect  \ncase when '$group_var' = '1h' then 3600 \nend as __text\nunion \nselect  \ncase when '$group_var' = '6h' then 21600 \nend as __text\nunion \nselect  \ncase when '$group_var' = '12h' then 43200 \nend as __text\nunion \nselect  \ncase when '$group_var' = '1d' then 86400 \nend as __text\nunion \nselect  \ncase when '$group_var' = '7d' then 86400 *7\nend as __text\nunion \nselect  \ncase when '$group_var' = '14d' then 86400 *14\nend as __text\nunion \nselect  \ncase when '$group_var' = '30d' then 86400 *30\nend as __text\n)\n where not __text is null",
+        "hide": 2,
+        "includeAll": false,
+        "multi": false,
+        "name": "group_stamp",
+        "options": [],
+        "query": "select * from \n(select  \ncase when '$group_var' = '1m' then 60 \nend as __text\nunion \nselect  \ncase when '$group_var' = '10m' then 600 \nend as __text\nunion \nselect  \ncase when '$group_var' = '30m' then 1800 \nend as __text\nunion \nselect  \ncase when '$group_var' = '1h' then 3600 \nend as __text\nunion \nselect  \ncase when '$group_var' = '6h' then 21600 \nend as __text\nunion \nselect  \ncase when '$group_var' = '12h' then 43200 \nend as __text\nunion \nselect  \ncase when '$group_var' = '1d' then 86400 \nend as __text\nunion \nselect  \ncase when '$group_var' = '7d' then 86400 *7\nend as __text\nunion \nselect  \ncase when '$group_var' = '14d' then 86400 *14\nend as __text\nunion \nselect  \ncase when '$group_var' = '30d' then 86400 *30\nend as __text\n)\n where not __text is null",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "【2026】学分快闪店回填单",
+  "uid": "stvggzAvz",
+  "version": 17,
+  "weekStart": ""
+}

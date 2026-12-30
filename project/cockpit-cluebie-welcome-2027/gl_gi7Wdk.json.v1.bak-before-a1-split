@@ -1,0 +1,1199 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "target": {
+          "limit": 100,
+          "matchAny": false,
+          "tags": [],
+          "type": "dashboard"
+        },
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": 489,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "title": "A1 🎯 汇报KPI",
+      "type": "row",
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {},
+              "decimals": 0,
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*元.*|.*金额.*|.*平均.*|.*人均.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "locale"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*率.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*进度.*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 24,
+            "x": 0,
+            "y": 1
+          },
+          "id": 2,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "text": {
+              "titleSize": 24,
+              "valueSize": 48
+            },
+            "textMode": "auto"
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT\n  sum(ref_order_goods.pay_price + ref_order_goods.card_deduct_amount)/100/10000 AS \"实付(万元)\"\n  ,sum(ref_order_goods.goods_num * case ref_order_goods.sku_id\n      when 1783086 then 1\n      when 1783087 then 3\n      when 1713726 then 1\n      when 1713727 then 3\n      when 1713728 then 6\n      when 1751706 then 1\n      when 1751708 then 3\n      when 1751707 then 8\n      when 1646903 then 1\n      when 1649297 then 3\n      when 1646904 then 6\n      else 1\n    end)\n     + sum(ref_order_goods.goods_num * case ref_order_goods.sku_id\n       when 1787316 then 1\n       when 1787317 then 3\n       when 1765507 then 1\n       when 1765508 then 3\n       when 1765509 then 6\n       when 1765510 then 1\n       when 1708676 then 1\n       else 1\n     end) AS \"盒数\"\n  ,count(distinct goods_order.id) AS \"订单数\"\n  ,count(distinct goods_order.uuid) AS \"用户数\"\n  ,sum(case when ref_order_goods.sku_id in (1783086,1783087,1713726,1713727,1713728,1751706,1751708,1751707,1646903,1649297,1646904) then ref_order_goods.pay_price + ref_order_goods.card_deduct_amount else 0 end)/100/10000 AS \"线上实付(万元)\"\n  ,sum(case when ref_order_goods.sku_id in (1783086,1783087,1713726,1713727,1713728,1751706,1751708,1751707,1646903,1649297,1646904) then ref_order_goods.goods_num * (case ref_order_goods.sku_id\n        when 1783086 then 1\n        when 1783087 then 3\n        when 1713726 then 1\n        when 1713727 then 3\n        when 1713728 then 6\n        when 1751706 then 1\n        when 1751708 then 3\n        when 1751707 then 8\n        when 1646903 then 1\n        when 1649297 then 3\n        when 1646904 then 6\n        else 1\n      end) else 0 end) AS \"线上盒数\"\n  ,sum(case when ref_order_goods.sku_id in (1787316,1787317,1765507,1765508,1765509,1765510,1708676) then ref_order_goods.pay_price + ref_order_goods.card_deduct_amount else 0 end)/100/10000 AS \"线下实付(万元)\"\n  ,sum(case when ref_order_goods.sku_id in (1787316,1787317,1765507,1765508,1765509,1765510,1708676) then ref_order_goods.goods_num * (case ref_order_goods.sku_id\n        when 1787316 then 1\n        when 1787317 then 3\n        when 1765507 then 1\n        when 1765508 then 3\n        when 1765509 then 6\n        when 1765510 then 1\n        when 1708676 then 1\n        else 1\n      end) else 0 end) AS \"线下盒数\"\nFROM mg_ecom.ref_order_goods_all ref_order_goods\nJOIN mg_ecom.goods_order_all goods_order\n  ON goods_order.id = ref_order_goods.order_id\nWHERE $__timeFilter(goods_order.create_time)\n  AND goods_order.pay_status = 1\n  AND ref_order_goods.is_apply_refund <> 8\n  AND goods_order.ostatus IN (1,2,3,4)\n  AND ref_order_goods.sku_id IN (1783086,1783087,1713726,1713727,1713728,1751706,1751708,1751707,1646903,1649297,1646904,1787316,1787317,1765507,1765508,1765509,1765510,1708676)",
+              "refId": "A",
+              "select": [],
+              "table": "ref_order_goods_all",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": []
+            }
+          ],
+          "title": "汇报KPI核心指标",
+          "transformations": [],
+          "type": "stat"
+        }
+      ]
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 2
+      },
+      "id": 3,
+      "title": "B1 📦 线上商品销售趋势",
+      "type": "row",
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "auto",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "decimals": 0,
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*元.*|.*金额.*|.*平均.*|.*人均.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "locale"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*率.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*进度.*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 3
+          },
+          "id": 4,
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right",
+              "sortBy": "Total",
+              "sortDesc": true
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "time_series",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT\n  cast(cast(UNIX_TIMESTAMP(goods_order.create_time) / ($group_stamp) as signed) * $group_stamp as signed) as time\n  ,sum(ref_order_goods.pay_price + ref_order_goods.card_deduct_amount)/100/10000 AS \"线上实付金额(万元)\"\nFROM mg_ecom.ref_order_goods_all ref_order_goods\nJOIN mg_ecom.goods_order_all goods_order\n  ON goods_order.id = ref_order_goods.order_id\nWHERE $__timeFilter(goods_order.create_time)\n  AND goods_order.pay_status = 1\n  AND ref_order_goods.is_apply_refund <> 8\n  AND goods_order.ostatus IN (1,2,3,4)\n  AND ref_order_goods.sku_id IN (1783086,1783087,1713726,1713727,1713728,1751706,1751708,1751707,1646903,1649297,1646904)\nGROUP BY 1\nORDER BY 1",
+              "refId": "A",
+              "select": [],
+              "table": "ref_order_goods_all",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": []
+            },
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "time_series",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT\n  cast(cast(UNIX_TIMESTAMP(goods_order.create_time) / ($group_stamp) as signed) * $group_stamp as signed) as time\n  ,sum(ref_order_goods.goods_num * case ref_order_goods.sku_id\n      when 1783086 then 1\n      when 1783087 then 3\n      when 1713726 then 1\n      when 1713727 then 3\n      when 1713728 then 6\n      when 1751706 then 1\n      when 1751708 then 3\n      when 1751707 then 8\n      when 1646903 then 1\n      when 1649297 then 3\n      when 1646904 then 6\n      else 1\n    end) AS \"线上盒数\"\nFROM mg_ecom.ref_order_goods_all ref_order_goods\nJOIN mg_ecom.goods_order_all goods_order\n  ON goods_order.id = ref_order_goods.order_id\nWHERE $__timeFilter(goods_order.create_time)\n  AND goods_order.pay_status = 1\n  AND ref_order_goods.is_apply_refund <> 8\n  AND goods_order.ostatus IN (1,2,3,4)\n  AND ref_order_goods.sku_id IN (1783086,1783087,1713726,1713727,1713728,1751706,1751708,1751707,1646903,1649297,1646904)\nGROUP BY 1\nORDER BY 1",
+              "refId": "B",
+              "select": [],
+              "table": "ref_order_goods_all",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": []
+            }
+          ],
+          "title": "线上商品实付金额与盒数趋势（$group_var）",
+          "transformations": [],
+          "type": "timeseries"
+        }
+      ]
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "id": 5,
+      "title": "B2 📦 线上商品销售日报表",
+      "type": "row",
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto",
+                "minWidth": 60
+              },
+              "decimals": 0,
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*元.*|.*金额.*|.*平均.*|.*人均.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "locale"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*率.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*进度.*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 5
+          },
+          "id": 6,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": []
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT\n  case when $group_by_day = 1 then '汇总' else DATE_FORMAT(goods_order.create_time,'%Y-%m-%d') end AS \"日期\"\n  ,count(distinct goods_order.id) AS \"订单数\"\n  ,count(distinct goods_order.uuid) AS \"用户数\"\n  ,sum(ref_order_goods.goods_num) AS \"件数\"\n  ,sum(ref_order_goods.goods_num * case ref_order_goods.sku_id\n      when 1783086 then 1\n      when 1783087 then 3\n      when 1713726 then 1\n      when 1713727 then 3\n      when 1713728 then 6\n      when 1751706 then 1\n      when 1751708 then 3\n      when 1751707 then 8\n      when 1646903 then 1\n      when 1649297 then 3\n      when 1646904 then 6\n      else 1\n    end) AS \"线上盒数\"\n  ,sum(ref_order_goods.pay_price + ref_order_goods.card_deduct_amount)/100 AS \"实付金额(元)\"\nFROM mg_ecom.ref_order_goods_all ref_order_goods\nJOIN mg_ecom.goods_order_all goods_order\n  ON goods_order.id = ref_order_goods.order_id\nWHERE $__timeFilter(goods_order.create_time)\n  AND goods_order.pay_status = 1\n  AND ref_order_goods.is_apply_refund <> 8\n  AND goods_order.ostatus IN (1,2,3,4)\n  AND ref_order_goods.sku_id IN (1783086,1783087,1713726,1713727,1713728,1751706,1751708,1751707,1646903,1649297,1646904)\nGROUP BY 1\nORDER BY 1",
+              "refId": "A",
+              "select": [],
+              "table": "ref_order_goods_all",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": []
+            }
+          ],
+          "title": "线上商品实付与盒数日报表",
+          "transformations": [],
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 6
+      },
+      "id": 7,
+      "title": "B3 📦 线上商品销售商品TOP10",
+      "type": "row",
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto",
+                "minWidth": 60
+              },
+              "decimals": 0,
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*元.*|.*金额.*|.*平均.*|.*人均.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "locale"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*率.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*进度.*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 7
+          },
+          "id": 8,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": []
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT\n  ref_order_goods.goods_id AS \"商品ID\"\n  ,ref_order_goods.goods_name AS \"商品名称\"\n  ,count(distinct goods_order.id) AS \"订单数\"\n  ,sum(ref_order_goods.goods_num) AS \"成交件数\"\n  ,sum(ref_order_goods.goods_num * case ref_order_goods.sku_id\n      when 1783086 then 1\n      when 1783087 then 3\n      when 1713726 then 1\n      when 1713727 then 3\n      when 1713728 then 6\n      when 1751706 then 1\n      when 1751708 then 3\n      when 1751707 then 8\n      when 1646903 then 1\n      when 1649297 then 3\n      when 1646904 then 6\n      else 1\n    end) AS \"盒数\"\n  ,sum(ref_order_goods.pay_price + ref_order_goods.card_deduct_amount)/100 AS \"实付金额(元)\"\nFROM mg_ecom.ref_order_goods_all ref_order_goods\nJOIN mg_ecom.goods_order_all goods_order\n  ON goods_order.id = ref_order_goods.order_id\nWHERE $__timeFilter(goods_order.create_time)\n  AND goods_order.pay_status = 1\n  AND ref_order_goods.is_apply_refund <> 8\n  AND goods_order.ostatus IN (1,2,3,4)\n  AND ref_order_goods.sku_id IN (1783086,1783087,1713726,1713727,1713728,1751706,1751708,1751707,1646903,1649297,1646904)\nGROUP BY 1,2\nORDER BY 6 DESC\nLIMIT 10",
+              "refId": "A",
+              "select": [],
+              "table": "ref_order_goods_all",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": []
+            }
+          ],
+          "title": "线上商品实付TOP10商品统计",
+          "transformations": [],
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 8
+      },
+      "id": 9,
+      "title": "C1 🛒 线下商品销售趋势",
+      "type": "row",
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "auto",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "decimals": 0,
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*元.*|.*金额.*|.*平均.*|.*人均.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "locale"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*率.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*进度.*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 9
+          },
+          "id": 10,
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right",
+              "sortBy": "Total",
+              "sortDesc": true
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "time_series",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT\n  cast(cast(UNIX_TIMESTAMP(goods_order.create_time) / ($group_stamp) as signed) * $group_stamp as signed) as time\n  ,sum(ref_order_goods.pay_price + ref_order_goods.card_deduct_amount)/100/10000 AS \"线下实付金额(万元)\"\nFROM mg_ecom.ref_order_goods_all ref_order_goods\nJOIN mg_ecom.goods_order_all goods_order\n  ON goods_order.id = ref_order_goods.order_id\nWHERE $__timeFilter(goods_order.create_time)\n  AND goods_order.pay_status = 1\n  AND ref_order_goods.is_apply_refund <> 8\n  AND goods_order.ostatus IN (1,2,3,4)\n  AND ref_order_goods.sku_id IN (1787316,1787317,1765507,1765508,1765509,1765510,1708676)\nGROUP BY 1\nORDER BY 1",
+              "refId": "A",
+              "select": [],
+              "table": "ref_order_goods_all",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": []
+            },
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "time_series",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT\n  cast(cast(UNIX_TIMESTAMP(goods_order.create_time) / ($group_stamp) as signed) * $group_stamp as signed) as time\n  ,sum(ref_order_goods.goods_num * case ref_order_goods.sku_id\n      when 1787316 then 1\n      when 1787317 then 3\n      when 1765507 then 1\n      when 1765508 then 3\n      when 1765509 then 6\n      when 1765510 then 1\n      when 1708676 then 1\n      else 1\n    end) AS \"线下盒数\"\nFROM mg_ecom.ref_order_goods_all ref_order_goods\nJOIN mg_ecom.goods_order_all goods_order\n  ON goods_order.id = ref_order_goods.order_id\nWHERE $__timeFilter(goods_order.create_time)\n  AND goods_order.pay_status = 1\n  AND ref_order_goods.is_apply_refund <> 8\n  AND goods_order.ostatus IN (1,2,3,4)\n  AND ref_order_goods.sku_id IN (1787316,1787317,1765507,1765508,1765509,1765510,1708676)\nGROUP BY 1\nORDER BY 1",
+              "refId": "B",
+              "select": [],
+              "table": "ref_order_goods_all",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": []
+            }
+          ],
+          "title": "线下商品实付金额与盒数趋势（$group_var）",
+          "transformations": [],
+          "type": "timeseries"
+        }
+      ]
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 10
+      },
+      "id": 11,
+      "title": "C2 🛒 线下商品销售日报表",
+      "type": "row",
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto",
+                "minWidth": 60
+              },
+              "decimals": 0,
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*元.*|.*金额.*|.*平均.*|.*人均.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "locale"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*率.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*进度.*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 11
+          },
+          "id": 12,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": []
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT\n  case when $group_by_day = 1 then '汇总' else DATE_FORMAT(goods_order.create_time,'%Y-%m-%d') end AS \"日期\"\n  ,count(distinct goods_order.id) AS \"订单数\"\n  ,count(distinct goods_order.uuid) AS \"用户数\"\n  ,sum(ref_order_goods.goods_num) AS \"件数\"\n  ,sum(ref_order_goods.goods_num * case ref_order_goods.sku_id\n      when 1787316 then 1\n      when 1787317 then 3\n      when 1765507 then 1\n      when 1765508 then 3\n      when 1765509 then 6\n      when 1765510 then 1\n      when 1708676 then 1\n      else 1\n    end) AS \"线下盒数\"\n  ,sum(ref_order_goods.pay_price + ref_order_goods.card_deduct_amount)/100 AS \"实付金额(元)\"\nFROM mg_ecom.ref_order_goods_all ref_order_goods\nJOIN mg_ecom.goods_order_all goods_order\n  ON goods_order.id = ref_order_goods.order_id\nWHERE $__timeFilter(goods_order.create_time)\n  AND goods_order.pay_status = 1\n  AND ref_order_goods.is_apply_refund <> 8\n  AND goods_order.ostatus IN (1,2,3,4)\n  AND ref_order_goods.sku_id IN (1787316,1787317,1765507,1765508,1765509,1765510,1708676)\nGROUP BY 1\nORDER BY 1",
+              "refId": "A",
+              "select": [],
+              "table": "ref_order_goods_all",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": []
+            }
+          ],
+          "title": "线下商品实付与盒数日报表",
+          "transformations": [],
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      },
+      "id": 13,
+      "title": "C3 🛒 线下商品销售商品TOP10",
+      "type": "row",
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto",
+                "minWidth": 60
+              },
+              "decimals": 0,
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*元.*|.*金额.*|.*平均.*|.*人均.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "locale"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*率.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*进度.*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 13
+          },
+          "id": 14,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": []
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT\n  ref_order_goods.goods_id AS \"商品ID\"\n  ,ref_order_goods.goods_name AS \"商品名称\"\n  ,count(distinct goods_order.id) AS \"订单数\"\n  ,sum(ref_order_goods.goods_num) AS \"成交件数\"\n  ,sum(ref_order_goods.goods_num * case ref_order_goods.sku_id\n      when 1787316 then 1\n      when 1787317 then 3\n      when 1765507 then 1\n      when 1765508 then 3\n      when 1765509 then 6\n      when 1765510 then 1\n      when 1708676 then 1\n      else 1\n    end) AS \"盒数\"\n  ,sum(ref_order_goods.pay_price + ref_order_goods.card_deduct_amount)/100 AS \"实付金额(元)\"\nFROM mg_ecom.ref_order_goods_all ref_order_goods\nJOIN mg_ecom.goods_order_all goods_order\n  ON goods_order.id = ref_order_goods.order_id\nWHERE $__timeFilter(goods_order.create_time)\n  AND goods_order.pay_status = 1\n  AND ref_order_goods.is_apply_refund <> 8\n  AND goods_order.ostatus IN (1,2,3,4)\n  AND ref_order_goods.sku_id IN (1787316,1787317,1765507,1765508,1765509,1765510,1708676)\nGROUP BY 1,2\nORDER BY 6 DESC\nLIMIT 10",
+              "refId": "A",
+              "select": [],
+              "table": "ref_order_goods_all",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": []
+            }
+          ],
+          "title": "线下商品实付TOP10商品统计",
+          "transformations": [],
+          "type": "table"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 33,
+  "style": "dark",
+  "tags": [],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": false,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "datasource": {
+          "type": "mysql",
+          "uid": "girE4EFIz"
+        },
+        "definition": "SELECT\ndict_key as __value , CAST(dict_value as CHAR) as __text\nFROM\n  blueEyes.attr_dict_value\nwhere\n  dict_id = 1\n  order by case\nwhen dict_key = 'ios' then '0'\nwhen dict_key = 'android' then '1'\nwhen dict_key = 'msite' then '2'\nwhen dict_key = 'xmmini' then '3'\nwhen dict_key = 'h5' then '4'\nelse dict_key\n end",
+        "hide": 0,
+        "includeAll": true,
+        "label": "产品分端",
+        "multi": true,
+        "name": "lib",
+        "options": [],
+        "query": "SELECT\ndict_key as __value , CAST(dict_value as CHAR) as __text\nFROM\n  blueEyes.attr_dict_value\nwhere\n  dict_id = 1\n  order by case\nwhen dict_key = 'ios' then '0'\nwhen dict_key = 'android' then '1'\nwhen dict_key = 'msite' then '2'\nwhen dict_key = 'xmmini' then '3'\nwhen dict_key = 'h5' then '4'\nelse dict_key\n end",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "auto": false,
+        "auto_count": 30,
+        "auto_min": "10s",
+        "current": {
+          "selected": true,
+          "text": "1d",
+          "value": "1d"
+        },
+        "hide": 0,
+        "label": "汇总参数",
+        "name": "group_var",
+        "options": [
+          {
+            "selected": false,
+            "text": "1m",
+            "value": "1m"
+          },
+          {
+            "selected": false,
+            "text": "10m",
+            "value": "10m"
+          },
+          {
+            "selected": false,
+            "text": "30m",
+            "value": "30m"
+          },
+          {
+            "selected": false,
+            "text": "1h",
+            "value": "1h"
+          },
+          {
+            "selected": false,
+            "text": "6h",
+            "value": "6h"
+          },
+          {
+            "selected": false,
+            "text": "12h",
+            "value": "12h"
+          },
+          {
+            "selected": true,
+            "text": "1d",
+            "value": "1d"
+          },
+          {
+            "selected": false,
+            "text": "7d",
+            "value": "7d"
+          },
+          {
+            "selected": false,
+            "text": "14d",
+            "value": "14d"
+          },
+          {
+            "selected": false,
+            "text": "30d",
+            "value": "30d"
+          }
+        ],
+        "query": "1m,10m,30m,1h,6h,12h,1d,7d,14d,30d",
+        "queryValue": "",
+        "refresh": 2,
+        "skipUrlSync": false,
+        "type": "interval"
+      },
+      {
+        "current": {
+          "selected": false,
+          "text": "86400",
+          "value": "86400"
+        },
+        "datasource": {
+          "type": "mysql",
+          "uid": "girE4EFIz"
+        },
+        "definition": "with group_stamp_all as (select\nCASE WHEN '$group_var' = '1m' THEN 60 END AS __text\nUNION select\nCASE WHEN '$group_var' = '10m' THEN 600 END AS __text\nUNION select\nCASE WHEN '$group_var' = '30m' THEN 1800 END AS __text\nUNION select\nCASE WHEN '$group_var' = '1h' THEN 3600 END AS __text\nUNION select\nCASE WHEN '$group_var' = '6h' THEN 21600 END AS __text\nUNION select\nCASE WHEN '$group_var' = '12h' THEN 43200 END AS __text\nUNION select\nCASE WHEN '$group_var' = '1d' THEN 86400 END AS __text\nUNION select\nCASE WHEN '$group_var' = '7d' THEN 86400 *7 END AS __text\nUNION select\nCASE WHEN '$group_var' = '14d' THEN 86400 *14 END AS __text\nUNION select\nCASE WHEN '$group_var' = '30d' THEN 86400 *30 END AS __text)\nselect  __text from group_stamp_all\nwhere not __text is null",
+        "hide": 2,
+        "includeAll": false,
+        "multi": false,
+        "name": "group_stamp",
+        "options": [],
+        "query": "with group_stamp_all as (select\nCASE WHEN '$group_var' = '1m' THEN 60 END AS __text\nUNION select\nCASE WHEN '$group_var' = '10m' THEN 600 END AS __text\nUNION select\nCASE WHEN '$group_var' = '30m' THEN 1800 END AS __text\nUNION select\nCASE WHEN '$group_var' = '1h' THEN 3600 END AS __text\nUNION select\nCASE WHEN '$group_var' = '6h' THEN 21600 END AS __text\nUNION select\nCASE WHEN '$group_var' = '12h' THEN 43200 END AS __text\nUNION select\nCASE WHEN '$group_var' = '1d' THEN 86400 END AS __text\nUNION select\nCASE WHEN '$group_var' = '7d' THEN 86400 *7 END AS __text\nUNION select\nCASE WHEN '$group_var' = '14d' THEN 86400 *14 END AS __text\nUNION select\nCASE WHEN '$group_var' = '30d' THEN 86400 *30 END AS __text)\nselect  __text from group_stamp_all\nwhere not __text is null",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {
+          "selected": true,
+          "text": "全量汇总",
+          "value": "1"
+        },
+        "hide": 0,
+        "includeAll": false,
+        "label": "是否汇总",
+        "multi": false,
+        "name": "group_by_day",
+        "options": [
+          {
+            "selected": true,
+            "text": "全量汇总",
+            "value": "1"
+          },
+          {
+            "selected": false,
+            "text": "日报表",
+            "value": "0"
+          }
+        ],
+        "query": "全量汇总 : 1 , 日报表 : 0",
+        "queryValue": "",
+        "skipUrlSync": false,
+        "type": "custom"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "【2026】CLUEBIE跨年大盘",
+  "uid": "gl_gi7Wdk",
+  "version": 1,
+  "weekStart": ""
+}

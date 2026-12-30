@@ -1,0 +1,1661 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": "-- Grafana --",
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "target": {
+          "limit": 100,
+          "matchAny": false,
+          "tags": [],
+          "type": "dashboard"
+        },
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": 480,
+  "iteration": 1796716365335,
+  "links": [
+    {
+      "asDropdown": true,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [
+        "福袋活动"
+      ],
+      "targetBlank": true,
+      "title": "福袋活动相关大盘",
+      "tooltip": "",
+      "type": "dashboards",
+      "url": ""
+    }
+  ],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 250,
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 0,
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*元.*|.*金额.*|.*平均.*|.*人均.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "locale"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*率.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*进度.*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 24,
+            "x": 0,
+            "y": 1
+          },
+          "id": 260,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "text": {
+              "titleSize": 24,
+              "valueSize": 48
+            },
+            "textMode": "auto"
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select\n  count(distinct ref_order_goods.order_id) as order_count,\n  count(distinct ref_order_goods.uuid) as buy_user,\n  count(distinct ref_order_goods.goods_id) as goods_count,\n  sum(ref_order_goods.goods_num) as goods_num,\n  sum(ref_order_goods.pay_price + ref_order_goods.card_deduct_amount)/100 as pay_price,\n  sum(ref_order_goods.goods_price * ref_order_goods.goods_num)/100 as gmv,\n  sum(ref_order_goods.platform_cupon_price + ref_order_goods.activity_price)/100 as subsidy_price\nFROM mg_ecom.ref_order_goods_all ref_order_goods\nJOIN mg_ecom.goods_order_all goods_order\n  ON goods_order.id = ref_order_goods.order_id\nJOIN mg_ecom.goods_order_market goods_order_market\n  ON goods_order_market.order_id = ref_order_goods.order_id\nJOIN mg_ecom.full_cut_active full_cut_active\n  ON full_cut_active.id = goods_order_market.tools_id\nWHERE $__timeFilter(goods_order.create_time)\n  AND goods_order.pay_status = 1\n  AND ref_order_goods.is_apply_refund <> 8\n  AND goods_order.ostatus IN (1,2,3,4)\n  AND goods_order.order_type = 0\n  AND goods_order.order_source <> 2\n  AND goods_order_market.market_type = 2\n  AND NOT full_cut_active.active_name RLIKE '作废|测试'",
+              "refId": "A",
+              "select": [],
+              "table": "ref_order_goods_all",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": []
+            }
+          ],
+          "title": "满立减/满赠整体核心指标",
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {},
+                "indexByName": {},
+                "renameByName": {
+                  "order_count": "订单数",
+                  "buy_user": "成交用户",
+                  "goods_count": "商品数",
+                  "goods_num": "件数",
+                  "pay_price": "实收金额(元)",
+                  "gmv": "GMV(元)",
+                  "subsidy_price": "优惠金额(元)"
+                }
+              }
+            }
+          ],
+          "type": "stat"
+        }
+      ],
+      "title": "00 🎯 KPI",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 1
+      },
+      "id": 102,
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto",
+                "minWidth": 60
+              },
+              "decimals": 0,
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*元.*|.*金额.*|.*平均.*|.*人均.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "locale"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*率.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*进度.*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 2
+          },
+          "id": 261,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": []
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select\n  case when $group_by_day = 1 then '汇总'\n       else DATE_FORMAT(goods_order.create_time,'%Y-%m-%d')\n  end as \"日期\",\n  count(distinct ref_order_goods.order_id) as \"订单数\",\n  count(distinct ref_order_goods.uuid) as \"成交用户\",\n  count(distinct ref_order_goods.goods_id) as \"商品数\",\n  sum(ref_order_goods.goods_num) as \"件数\",\n  sum(ref_order_goods.pay_price + ref_order_goods.card_deduct_amount)/100 as \"实收金额(元)\",\n  sum(ref_order_goods.goods_price * ref_order_goods.goods_num)/100 as \"GMV(元)\",\n  sum(ref_order_goods.platform_cupon_price + ref_order_goods.activity_price)/100 as \"优惠金额(元)\",\n  sum(ref_order_goods.pay_price + ref_order_goods.card_deduct_amount)/100 / count(distinct ref_order_goods.uuid) as \"客单价(元)\",\n  sum(ref_order_goods.pay_price + ref_order_goods.card_deduct_amount)/100 / sum(ref_order_goods.goods_num) as \"单价(元)\"\nFROM mg_ecom.ref_order_goods_all ref_order_goods\nJOIN mg_ecom.goods_order_all goods_order\n  ON goods_order.id = ref_order_goods.order_id\nJOIN mg_ecom.goods_order_market goods_order_market\n  ON goods_order_market.order_id = ref_order_goods.order_id\nJOIN mg_ecom.full_cut_active full_cut_active\n  ON full_cut_active.id = goods_order_market.tools_id\nWHERE $__timeFilter(goods_order.create_time)\n  AND goods_order.pay_status = 1\n  AND ref_order_goods.is_apply_refund <> 8\n  AND goods_order.ostatus IN (1,2,3,4)\n  AND goods_order.order_type = 0\n  AND goods_order.order_source <> 2\n  AND goods_order_market.market_type = 2\n  AND NOT full_cut_active.active_name RLIKE '作废|测试'\ngroup by 1\norder by 1",
+              "refId": "A",
+              "select": [],
+              "table": "ref_order_goods_all",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": []
+            }
+          ],
+          "title": "整体成交日报表（$group_by_day）",
+          "transformations": [],
+          "type": "table"
+        }
+      ],
+      "title": "A1 🌍 整体数据",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 2
+      },
+      "id": 176,
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto",
+                "minWidth": 60
+              },
+              "decimals": 0,
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*元.*|.*金额.*|.*平均.*|.*人均.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "locale"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*率.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*进度.*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 3
+          },
+          "id": 262,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": []
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select\n  concat(full_cut_active.id, ':', full_cut_active.active_name) as \"活动\",\n  case full_cut_active.active_type\n    when 0 then '满减' when 1 then '满赠' when 2 then '满减赠'\n    when 3 then '满赠实物' when 4 then '满赠实物-单品&套装'\n    else concat('未知(',full_cut_active.active_type,')')\n  end as \"活动类型\",\n  count(distinct ref_order_goods.order_id) as \"订单数\",\n  count(distinct ref_order_goods.uuid) as \"成交用户\",\n  count(distinct ref_order_goods.goods_id) as \"商品数\",\n  sum(ref_order_goods.goods_num) as \"件数\",\n  sum(ref_order_goods.pay_price + ref_order_goods.card_deduct_amount)/100 as \"实收金额(元)\",\n  sum(ref_order_goods.goods_price * ref_order_goods.goods_num)/100 as \"GMV(元)\"\nFROM mg_ecom.ref_order_goods_all ref_order_goods\nJOIN mg_ecom.goods_order_all goods_order\n  ON goods_order.id = ref_order_goods.order_id\nJOIN mg_ecom.goods_order_market goods_order_market\n  ON goods_order_market.order_id = ref_order_goods.order_id\nJOIN mg_ecom.full_cut_active full_cut_active\n  ON full_cut_active.id = goods_order_market.tools_id\nWHERE $__timeFilter(goods_order.create_time)\n  AND goods_order.pay_status = 1\n  AND ref_order_goods.is_apply_refund <> 8\n  AND goods_order.ostatus IN (1,2,3,4)\n  AND goods_order.order_type = 0\n  AND goods_order.order_source <> 2\n  AND goods_order_market.market_type = 2\n  AND NOT full_cut_active.active_name RLIKE '作废|测试'\ngroup by 1,2\norder by 1,2",
+              "refId": "A",
+              "select": [],
+              "table": "ref_order_goods_all",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": []
+            }
+          ],
+          "title": "分活动成交数据表",
+          "transformations": [],
+          "type": "table"
+        }
+      ],
+      "title": "A2 🌍 整体分活动数据（订单口径）",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 3
+      },
+      "id": 186,
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto",
+                "minWidth": 60
+              },
+              "decimals": 0,
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*元.*|.*金额.*|.*平均.*|.*人均.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "locale"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*率.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*进度.*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 4
+          },
+          "id": 263,
+          "options": {
+            "footer": {
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": []
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "table",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select\n  case goods_order.order_source\n    when 0 then '小芒APP' when 1 then '小芒小程序' when 2 then '芒果TV分销订单'\n    when 3 then '芒果TV边看边买' when 4 then '芒果TVM站' when 5 then '芒果TV小程序'\n    when 6 then '快乐购分销订单' when 7 then '抖音分销订单' when 8 then '快手订单'\n    when 9 then '小红书订单'\n    else concat('未知(',goods_order.order_source,')')\n  end as \"成交端\",\n  count(distinct ref_order_goods.order_id) as \"订单数\",\n  count(distinct ref_order_goods.uuid) as \"成交用户\",\n  count(distinct ref_order_goods.goods_id) as \"商品数\",\n  sum(ref_order_goods.goods_num) as \"件数\",\n  sum(ref_order_goods.pay_price + ref_order_goods.card_deduct_amount)/100 as \"实收金额(元)\",\n  sum(ref_order_goods.goods_price * ref_order_goods.goods_num)/100 as \"GMV(元)\"\nFROM mg_ecom.ref_order_goods_all ref_order_goods\nJOIN mg_ecom.goods_order_all goods_order\n  ON goods_order.id = ref_order_goods.order_id\nJOIN mg_ecom.goods_order_market goods_order_market\n  ON goods_order_market.order_id = ref_order_goods.order_id\nJOIN mg_ecom.full_cut_active full_cut_active\n  ON full_cut_active.id = goods_order_market.tools_id\nWHERE $__timeFilter(goods_order.create_time)\n  AND goods_order.pay_status = 1\n  AND ref_order_goods.is_apply_refund <> 8\n  AND goods_order.ostatus IN (1,2,3,4)\n  AND goods_order.order_type = 0\n  AND goods_order.order_source <> 2\n  AND goods_order_market.market_type = 2\n  AND NOT full_cut_active.active_name RLIKE '作废|测试'\ngroup by 1\norder by 1",
+              "refId": "A",
+              "select": [],
+              "table": "ref_order_goods_all",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": []
+            }
+          ],
+          "title": "分端成交数据表",
+          "transformations": [],
+          "type": "table"
+        }
+      ],
+      "title": "A3 🌍 整体分端数据（订单口径）",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "id": 223,
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "auto",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "decimals": 0
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*元.*|.*金额.*|.*平均.*|.*人均.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "locale"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*率.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*进度.*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 11,
+            "w": 24,
+            "x": 0,
+            "y": 5
+          },
+          "id": 264,
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right",
+              "sortBy": "Total",
+              "sortDesc": true
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "time_series",
+              "group": [],
+              "hide": false,
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "SELECT\n  $__timeGroupAlias(goods_order.create_time, '$group_var'),\n  concat(full_cut_active.id, ':', full_cut_active.active_name) as metric,\n  count(distinct ref_order_goods.order_id) as value\nFROM mg_ecom.ref_order_goods_all ref_order_goods\nJOIN mg_ecom.goods_order_all goods_order\n  ON goods_order.id = ref_order_goods.order_id\nJOIN mg_ecom.goods_order_market goods_order_market\n  ON goods_order_market.order_id = ref_order_goods.order_id\nJOIN mg_ecom.full_cut_active full_cut_active\n  ON full_cut_active.id = goods_order_market.tools_id\nWHERE $__timeFilter(goods_order.create_time)\n  AND goods_order.pay_status = 1\n  AND ref_order_goods.is_apply_refund <> 8\n  AND goods_order.ostatus IN (1,2,3,4)\n  AND goods_order.order_type = 0\n  AND goods_order.order_source <> 2\n  AND goods_order_market.market_type = 2\n  AND NOT full_cut_active.active_name RLIKE '作废|测试'\ngroup by 1,2\norder by 1,2",
+              "refId": "A",
+              "select": [],
+              "table": "ref_order_goods_all",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": []
+            }
+          ],
+          "title": "分活动订单趋势（$group_var）",
+          "type": "timeseries"
+        }
+      ],
+      "title": "A4 🌍 整体分活动订单趋势",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "id": 256,
+      "panels": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              },
+              "decimals": 0
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*元.*|.*金额.*|.*平均.*|.*人均.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "locale"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*率.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*进度.*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 24,
+            "x": 0,
+            "y": 6
+          },
+          "id": 196,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto",
+            "text": {
+              "titleSize": 24,
+              "valueSize": 64
+            }
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "table",
+              "group": [],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select \ncount(distinct ref_order_goods.order_id) as \"单数\"\n,count(distinct ref_order_goods.uuid) \"下单用户\"\n,count(distinct ref_order_goods.goods_id) \"商品数\"\n,sum(ref_order_goods.goods_num) as \"件数\",\nsum(ref_order_goods.pay_price + ref_order_goods.card_deduct_amount)/100 as \"实收\",\nsum(ref_order_goods.goods_price * ref_order_goods.goods_num)/100 as \"GMV\"\nfrom mg_ecom.ref_order_goods_all ref_order_goods\njoin mg_ecom.goods_order_all goods_order\n  on $__timeFilter(goods_order.create_time) \n  and goods_order.id = ref_order_goods.order_id\njoin mg_ecom.goods_order_market goods_order_market \n  on $__timeFilter(goods_order_market.update_time) \n  and goods_order_market.order_id=ref_order_goods.order_id\njoin mg_ecom.full_cut_active on full_cut_active.id = goods_order_market.tools_id\nwhere $__timeFilter(ref_order_goods.create_time) \n  -- and ref_order_goods.order_id='7696537712609372856' \n  and goods_order.order_source <> 2\n  and goods_order.pay_status = 1\n  and ref_order_goods.is_apply_refund <> 8 \n  and goods_order.ostatus in ( 1,2,3,4 ) \n  and goods_order.order_type = 0\n  and goods_order_market.market_type in (2)\n  and full_cut_active.id>=1493\n  and full_cut_active.active_type in (3,4)",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "value"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "timeColumn": "time",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "运营数据",
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "act_id": true,
+                  "activity_progress": false,
+                  "bag_sum": false,
+                  "buy_sum": true,
+                  "draw_count": false,
+                  "dv": true,
+                  "last_prize_count": true,
+                  "last_prize_inventory": true,
+                  "last_prize_posted_num": true,
+                  "last_prize_posted_rate": true,
+                  "normal_inventory": true,
+                  "normal_posted_num": true,
+                  "normal_posted_rate": true,
+                  "normal_prize_count": true,
+                  "order_count": false,
+                  "refund_count": true,
+                  "round_item_count": false,
+                  "round_total": false,
+                  "shop_price": false
+                },
+                "indexByName": {
+                  "act_count": 1,
+                  "act_id": 0,
+                  "buy_sum": 4,
+                  "buy_user": 2,
+                  "draw_count": 5,
+                  "last_prize_count": 11,
+                  "last_prize_inventory": 12,
+                  "last_prize_posted_num": 13,
+                  "last_prize_posted_rate": 14,
+                  "normal_inventory": 8,
+                  "normal_posted_num": 9,
+                  "normal_posted_rate": 10,
+                  "normal_prize_count": 7,
+                  "order_count": 3,
+                  "refund_count": 6
+                },
+                "renameByName": {
+                  "act_count": "活动数",
+                  "activity_progress": "销售进度",
+                  "bag_sum": "福袋总数",
+                  "buy_rate": "成交转化率",
+                  "buy_sum": "已购福袋数",
+                  "buy_user": "参与用户数",
+                  "draw_count": "抽出成功福袋数",
+                  "dv": "访问设备数",
+                  "last_prize_count": "抽出终赏奖品数量",
+                  "last_prize_inventory": "抽出终赏奖品库存中",
+                  "last_prize_posted_num": "抽出终赏奖品已邮寄",
+                  "last_prize_posted_rate": "终赏邮寄率",
+                  "normal_inventory": "抽出普通奖品库存中",
+                  "normal_posted_num": "抽出普通奖品已邮寄",
+                  "normal_posted_rate": "普通邮寄率",
+                  "normal_prize_count": "抽出普通奖品数量",
+                  "order_count": "参与次数",
+                  "refund_count": "抽取失败福袋数",
+                  "round_item_count": "单期福袋数",
+                  "round_number": "当前期数",
+                  "round_total": "总期数",
+                  "shop_price": "单抽价格",
+                  "uv": "访问用户数"
+                }
+              }
+            }
+          ],
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              },
+              "decimals": 0
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*元.*|.*金额.*|.*平均.*|.*人均.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "locale"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*率.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*进度.*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 24,
+            "x": 0,
+            "y": 11
+          },
+          "id": 258,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto",
+            "text": {
+              "titleSize": 24,
+              "valueSize": 64
+            }
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "table",
+              "group": [],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select \ncount(distinct ref_order_goods.order_id) as \"单数\"\n,count(distinct ref_order_goods.uuid) \"下单用户\"\n,count(distinct ref_order_goods.goods_id) \"商品数\"\n,sum(ref_order_goods.goods_num) as \"件数\",\nsum(ref_order_goods.pay_price + ref_order_goods.card_deduct_amount)/100 as \"实收\",\nsum(ref_order_goods.goods_price * ref_order_goods.goods_num)/100 as \"GMV\"\nfrom mg_ecom.ref_order_goods_all ref_order_goods\njoin mg_ecom.goods_order_all goods_order\n  on $__timeFilter(goods_order.create_time) \n  and goods_order.id = ref_order_goods.order_id\njoin mg_ecom.goods_order_market goods_order_market \n  on $__timeFilter(goods_order_market.update_time) \n  and goods_order_market.order_id=ref_order_goods.order_id\njoin mg_ecom.full_cut_active on full_cut_active.id = goods_order_market.tools_id\nwhere $__timeFilter(ref_order_goods.create_time) \n  -- and ref_order_goods.order_id='7696537712609372856' \n  and goods_order.order_source <> 2\n  and goods_order.pay_status = 1\n  and ref_order_goods.is_apply_refund <> 8 \n  and goods_order.ostatus in ( 1,2,3,4 ) \n  and goods_order.order_type = 0\n  and goods_order_market.market_type in (2)\n  and full_cut_active.id>=1493\n  and full_cut_active.active_type in (3)",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "value"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "timeColumn": "time",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "运营数据（满赠实物）",
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "act_id": true,
+                  "activity_progress": false,
+                  "bag_sum": false,
+                  "buy_sum": true,
+                  "draw_count": false,
+                  "dv": true,
+                  "last_prize_count": true,
+                  "last_prize_inventory": true,
+                  "last_prize_posted_num": true,
+                  "last_prize_posted_rate": true,
+                  "normal_inventory": true,
+                  "normal_posted_num": true,
+                  "normal_posted_rate": true,
+                  "normal_prize_count": true,
+                  "order_count": false,
+                  "refund_count": true,
+                  "round_item_count": false,
+                  "round_total": false,
+                  "shop_price": false
+                },
+                "indexByName": {
+                  "act_count": 1,
+                  "act_id": 0,
+                  "buy_sum": 4,
+                  "buy_user": 2,
+                  "draw_count": 5,
+                  "last_prize_count": 11,
+                  "last_prize_inventory": 12,
+                  "last_prize_posted_num": 13,
+                  "last_prize_posted_rate": 14,
+                  "normal_inventory": 8,
+                  "normal_posted_num": 9,
+                  "normal_posted_rate": 10,
+                  "normal_prize_count": 7,
+                  "order_count": 3,
+                  "refund_count": 6
+                },
+                "renameByName": {
+                  "act_count": "活动数",
+                  "activity_progress": "销售进度",
+                  "bag_sum": "福袋总数",
+                  "buy_rate": "成交转化率",
+                  "buy_sum": "已购福袋数",
+                  "buy_user": "参与用户数",
+                  "draw_count": "抽出成功福袋数",
+                  "dv": "访问设备数",
+                  "last_prize_count": "抽出终赏奖品数量",
+                  "last_prize_inventory": "抽出终赏奖品库存中",
+                  "last_prize_posted_num": "抽出终赏奖品已邮寄",
+                  "last_prize_posted_rate": "终赏邮寄率",
+                  "normal_inventory": "抽出普通奖品库存中",
+                  "normal_posted_num": "抽出普通奖品已邮寄",
+                  "normal_posted_rate": "普通邮寄率",
+                  "normal_prize_count": "抽出普通奖品数量",
+                  "order_count": "参与次数",
+                  "refund_count": "抽取失败福袋数",
+                  "round_item_count": "单期福袋数",
+                  "round_number": "当前期数",
+                  "round_total": "总期数",
+                  "shop_price": "单抽价格",
+                  "uv": "访问用户数"
+                }
+              }
+            }
+          ],
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              },
+              "decimals": 0
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*元.*|.*金额.*|.*平均.*|.*人均.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "locale"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*率.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*进度.*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 24,
+            "x": 0,
+            "y": 16
+          },
+          "id": 259,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto",
+            "text": {
+              "titleSize": 24,
+              "valueSize": 64
+            }
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "table",
+              "group": [],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select \ncount(distinct ref_order_goods.order_id) as \"单数\"\n,count(distinct ref_order_goods.uuid) \"下单用户\"\n,count(distinct ref_order_goods.goods_id) \"商品数\"\n,sum(ref_order_goods.goods_num) as \"件数\",\nsum(ref_order_goods.pay_price + ref_order_goods.card_deduct_amount)/100 as \"实收\",\nsum(ref_order_goods.goods_price * ref_order_goods.goods_num)/100 as \"GMV\"\nfrom mg_ecom.ref_order_goods_all ref_order_goods\njoin mg_ecom.goods_order_all goods_order\n  on $__timeFilter(goods_order.create_time) \n  and goods_order.id = ref_order_goods.order_id\njoin mg_ecom.goods_order_market goods_order_market \n  on $__timeFilter(goods_order_market.update_time) \n  and goods_order_market.order_id=ref_order_goods.order_id\njoin mg_ecom.full_cut_active on full_cut_active.id = goods_order_market.tools_id\nwhere $__timeFilter(ref_order_goods.create_time) \n  -- and ref_order_goods.order_id='7696537712609372856' \n  and goods_order.order_source <> 2\n  and goods_order.pay_status = 1\n  and ref_order_goods.is_apply_refund <> 8 \n  and goods_order.ostatus in ( 1,2,3,4 ) \n  and goods_order.order_type = 0\n  and goods_order_market.market_type in (2)\n  and full_cut_active.id>=1493\n  and full_cut_active.active_type in (4)",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "value"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "timeColumn": "time",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "运营数据（满赠实物-单品&套装）",
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "act_id": true,
+                  "activity_progress": false,
+                  "bag_sum": false,
+                  "buy_sum": true,
+                  "draw_count": false,
+                  "dv": true,
+                  "last_prize_count": true,
+                  "last_prize_inventory": true,
+                  "last_prize_posted_num": true,
+                  "last_prize_posted_rate": true,
+                  "normal_inventory": true,
+                  "normal_posted_num": true,
+                  "normal_posted_rate": true,
+                  "normal_prize_count": true,
+                  "order_count": false,
+                  "refund_count": true,
+                  "round_item_count": false,
+                  "round_total": false,
+                  "shop_price": false
+                },
+                "indexByName": {
+                  "act_count": 1,
+                  "act_id": 0,
+                  "buy_sum": 4,
+                  "buy_user": 2,
+                  "draw_count": 5,
+                  "last_prize_count": 11,
+                  "last_prize_inventory": 12,
+                  "last_prize_posted_num": 13,
+                  "last_prize_posted_rate": 14,
+                  "normal_inventory": 8,
+                  "normal_posted_num": 9,
+                  "normal_posted_rate": 10,
+                  "normal_prize_count": 7,
+                  "order_count": 3,
+                  "refund_count": 6
+                },
+                "renameByName": {
+                  "act_count": "活动数",
+                  "activity_progress": "销售进度",
+                  "bag_sum": "福袋总数",
+                  "buy_rate": "成交转化率",
+                  "buy_sum": "已购福袋数",
+                  "buy_user": "参与用户数",
+                  "draw_count": "抽出成功福袋数",
+                  "dv": "访问设备数",
+                  "last_prize_count": "抽出终赏奖品数量",
+                  "last_prize_inventory": "抽出终赏奖品库存中",
+                  "last_prize_posted_num": "抽出终赏奖品已邮寄",
+                  "last_prize_posted_rate": "终赏邮寄率",
+                  "normal_inventory": "抽出普通奖品库存中",
+                  "normal_posted_num": "抽出普通奖品已邮寄",
+                  "normal_posted_rate": "普通邮寄率",
+                  "normal_prize_count": "抽出普通奖品数量",
+                  "order_count": "参与次数",
+                  "refund_count": "抽取失败福袋数",
+                  "round_item_count": "单期福袋数",
+                  "round_number": "当前期数",
+                  "round_total": "总期数",
+                  "shop_price": "单抽价格",
+                  "uv": "访问用户数"
+                }
+              }
+            }
+          ],
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "girE4EFIz"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto",
+                "filterable": false
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              },
+              "decimals": 0
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "other_info"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 544
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*元.*|.*金额.*|.*平均.*|.*人均.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "locale"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*率.*"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*进度.*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 24,
+            "x": 0,
+            "y": 21
+          },
+          "id": 2,
+          "options": {
+            "footer": {
+              "fields": [
+                "单数",
+                "商品数",
+                "件数",
+                "实收",
+                "GMV",
+                "下单用户"
+              ],
+              "reducer": [
+                "sum"
+              ],
+              "show": true
+            },
+            "showHeader": true,
+            "sortBy": [
+              {
+                "desc": true,
+                "displayName": "单数"
+              }
+            ]
+          },
+          "pluginVersion": "8.3.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "mysql",
+                "uid": "girE4EFIz"
+              },
+              "format": "table",
+              "group": [],
+              "metricColumn": "none",
+              "rawQuery": true,
+              "rawSql": "select \ngoods_order_market.tools_id\n\n,goods_order_market.tools_name\n,count(distinct ref_order_goods.order_id) as \"单数\"\n,count(distinct ref_order_goods.uuid) \"下单用户\"\n,count(distinct ref_order_goods.goods_id) \"商品数\"\n,sum(ref_order_goods.goods_num) as \"件数\",\nsum(ref_order_goods.pay_price + ref_order_goods.card_deduct_amount)/100 as \"实收\",\nsum(ref_order_goods.goods_price * ref_order_goods.goods_num)/100 as \"GMV\"\nfrom mg_ecom.ref_order_goods_all ref_order_goods\njoin mg_ecom.goods_order_all goods_order\n  on $__timeFilter(goods_order.create_time) \n  and goods_order.id = ref_order_goods.order_id\njoin mg_ecom.goods_order_market goods_order_market \n  on $__timeFilter(goods_order_market.update_time) \n  and goods_order_market.order_id=ref_order_goods.order_id\njoin mg_ecom.full_cut_active on full_cut_active.id = goods_order_market.tools_id\nwhere $__timeFilter(ref_order_goods.create_time) \n  -- and ref_order_goods.order_id='7696537712609372856' \n  and goods_order.order_source <> 2\n  and goods_order.pay_status = 1\n  and ref_order_goods.is_apply_refund <> 8 \n  and goods_order.ostatus in ( 1,2,3,4 ) \n  and goods_order.order_type = 0\n  and goods_order_market.market_type in (2)\n  and full_cut_active.id>=1493\n  and full_cut_active.active_type in (3、4)\ngroup by 1,2",
+              "refId": "A",
+              "select": [
+                [
+                  {
+                    "params": [
+                      "floor_id"
+                    ],
+                    "type": "column"
+                  }
+                ]
+              ],
+              "table": "sys_special_floor",
+              "timeColumn": "create_time",
+              "timeColumnType": "timestamp",
+              "where": [
+                {
+                  "name": "$__timeFilter",
+                  "params": [],
+                  "type": "macro"
+                }
+              ]
+            }
+          ],
+          "title": "明细",
+          "type": "table"
+        }
+      ],
+      "title": "S1 活动优惠方式为：满赠实物，满赠实物-单品&套装，活动id大于等于1493；",
+      "type": "row"
+    }
+  ],
+  "refresh": false,
+  "schemaVersion": 33,
+  "style": "dark",
+  "tags": [],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": true,
+          "text": "日报表",
+          "value": "0"
+        },
+        "hide": 0,
+        "includeAll": false,
+        "label": "是否汇总",
+        "multi": false,
+        "name": "group_by_day",
+        "options": [
+          {
+            "selected": true,
+            "text": "日报表",
+            "value": "0"
+          },
+          {
+            "selected": false,
+            "text": "全量汇总",
+            "value": "1"
+          }
+        ],
+        "query": "日报表 : 0 , 全量汇总 : 1",
+        "queryValue": "",
+        "skipUrlSync": false,
+        "type": "custom"
+      },
+      {
+        "auto": false,
+        "auto_count": 30,
+        "auto_min": "10s",
+        "current": {
+          "selected": false,
+          "text": "1d",
+          "value": "1d"
+        },
+        "hide": 0,
+        "label": "汇总参数",
+        "name": "group_var",
+        "options": [
+          {
+            "selected": false,
+            "text": "1m",
+            "value": "1m"
+          },
+          {
+            "selected": false,
+            "text": "5m",
+            "value": "5m"
+          },
+          {
+            "selected": false,
+            "text": "10m",
+            "value": "10m"
+          },
+          {
+            "selected": false,
+            "text": "30m",
+            "value": "30m"
+          },
+          {
+            "selected": false,
+            "text": "1h",
+            "value": "1h"
+          },
+          {
+            "selected": false,
+            "text": "6h",
+            "value": "6h"
+          },
+          {
+            "selected": false,
+            "text": "12h",
+            "value": "12h"
+          },
+          {
+            "selected": true,
+            "text": "1d",
+            "value": "1d"
+          },
+          {
+            "selected": false,
+            "text": "7d",
+            "value": "7d"
+          },
+          {
+            "selected": false,
+            "text": "14d",
+            "value": "14d"
+          },
+          {
+            "selected": false,
+            "text": "30d",
+            "value": "30d"
+          }
+        ],
+        "query": "1m,5m,10m,30m,1h,6h,12h,1d,7d,14d,30d",
+        "queryValue": "",
+        "refresh": 2,
+        "skipUrlSync": false,
+        "type": "interval"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1y",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "【满立减】产品运营大盘（开发中）",
+  "uid": "_knBS2CDz",
+  "version": 11,
+  "weekStart": ""
+}
